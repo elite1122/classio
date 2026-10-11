@@ -74,9 +74,31 @@ async function getCategories() {
   return DEFAULT_CATEGORIES;
 }
 
+async function updateMenuItem(id, updates) {
+  const dbState = getConnectionState();
+  if (dbState.isConnected) {
+    const db = getDB();
+    const filter = { $or: [{ id }, { itemCode: id }] };
+    await db.collection('menu_items').updateOne(filter, { $set: updates });
+    return await db.collection('menu_items').findOne(filter);
+  }
+
+  // Fallback to in-memory authentic catalog
+  const itemIndex = DEFAULT_MENU_ITEMS.findIndex((i) => i.id === id || i.itemCode === id);
+  if (itemIndex !== -1) {
+    DEFAULT_MENU_ITEMS[itemIndex] = {
+      ...DEFAULT_MENU_ITEMS[itemIndex],
+      ...updates
+    };
+    return DEFAULT_MENU_ITEMS[itemIndex];
+  }
+  return null;
+}
+
 module.exports = {
   getMenuItems,
   getMenuItemById,
   getCategories,
+  updateMenuItem,
   DEFAULT_MENU_ITEMS
 };

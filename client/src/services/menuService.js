@@ -59,3 +59,8 @@ export async function fetchCategories() {
     return null;
   }
 }
+
+export async function updateMenuItem(id, payload) {
+  const res = await api.patch(`/menu/items/${id}`, payload);
+  return res;
+}

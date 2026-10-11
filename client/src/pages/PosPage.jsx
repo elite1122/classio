@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchMenuItems, FALLBACK_MENU_ITEMS } from '../services/menuService';
 import { submitPosOrder } from '../services/posService';
+import EditProductModal from '../components/common/EditProductModal';
 import {
   Search,
   Plus,
@@ -22,6 +23,7 @@ import {
   UtensilsCrossed,
   Loader2,
   Coins,
+  Edit3,
 } from 'lucide-react';
 
 const TABLES = [
@@ -52,6 +54,27 @@ export default function PosPage() {
   // Receipt Modal State
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [lastCompletedOrder, setLastCompletedOrder] = useState(null);
+
+  // Edit Product Modal State (for Cashier & Owner)
+  const [editingItem, setEditingItem] = useState(null);
+
+  const handleItemUpdated = (updated) => {
+    setMenuItems((prev) =>
+      prev.map((i) => (i.id === updated.id ? { ...i, ...updated } : i))
+    );
+    setCartItems((prev) =>
+      prev.map((i) =>
+        i.id === updated.id
+          ? {
+              ...i,
+              name: updated.name,
+              basePrice: updated.basePrice,
+              subtotal: updated.basePrice * i.quantity
+            }
+          : i
+      )
+    );
+  };
 
   useEffect(() => {
     async function loadMenu() {
@@ -282,29 +305,51 @@ export default function PosPage() {
             {/* Quick Food Cards Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[580px] overflow-y-auto pr-1">
               {filteredItems.map((item) => (
-                <button
+                <div
                   key={item.id}
-                  onClick={() => handleAddItem(item)}
-                  type="button"
-                  className="bg-surface-elevated border border-zinc-800 hover:border-brand-primary-500/70 p-3 rounded-xl text-left transition-all group flex flex-col justify-between active:scale-95"
+                  className="bg-surface-elevated border border-zinc-800 hover:border-brand-primary-500/70 p-3 rounded-xl text-left transition-all group flex flex-col justify-between relative shadow-sm"
                 >
-                  <div>
-                    <h3 className="text-xs font-bold text-white group-hover:text-brand-primary-400 line-clamp-1">
-                      {lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name)}
-                    </h3>
-                    <span className="text-[10px] text-zinc-500 font-mono block mt-0.5">
-                      {item.itemCode || 'CLS'}
-                    </span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleAddItem(item)}
+                    className="flex-1 text-left active:scale-95 transition-transform"
+                  >
+                    <div className="pr-6">
+                      <h3 className="text-xs font-bold text-white group-hover:text-brand-primary-400 line-clamp-1">
+                        {lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name)}
+                      </h3>
+                      <span className="text-[10px] text-zinc-500 font-mono block mt-0.5">
+                        {item.itemCode || 'CLS'}
+                      </span>
+                    </div>
+                  </button>
+
+                  {/* Quick Edit button for Cashier & Owner */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEditingItem(item);
+                    }}
+                    title={lang === 'bn' ? 'পণ্যের নাম ও মূল্য সম্পাদনা করুন' : 'Edit Product Name & Price'}
+                    className="absolute top-2.5 right-2.5 p-1 rounded-lg text-zinc-500 hover:text-brand-primary-400 hover:bg-surface-card border border-transparent hover:border-zinc-700 transition-all"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                  </button>
+
                   <div className="flex items-center justify-between mt-3 pt-2 border-t border-zinc-800/80">
                     <span className="text-xs font-black text-brand-primary-400">
                       ৳ {item.basePrice}
                     </span>
-                    <span className="w-6 h-6 rounded-lg bg-surface-card text-zinc-300 group-hover:bg-brand-primary-500 group-hover:text-black flex items-center justify-center transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => handleAddItem(item)}
+                      className="w-6 h-6 rounded-lg bg-surface-card text-zinc-300 group-hover:bg-brand-primary-500 group-hover:text-black flex items-center justify-center transition-colors active:scale-90"
+                    >
                       <Plus className="w-3.5 h-3.5" />
-                    </span>
+                    </button>
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           </div>
@@ -629,6 +674,14 @@ export default function PosPage() {
           </div>
         </div>
       ) : null}
+
+      {/* Quick Edit Product Modal for Cashier & Owner */}
+      <EditProductModal
+        item={editingItem}
+        isOpen={Boolean(editingItem)}
+        onClose={() => setEditingItem(null)}
+        onSuccess={handleItemUpdated}
+      />
     </div>
   );
 }

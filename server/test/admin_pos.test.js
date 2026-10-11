@@ -213,3 +213,50 @@ test('PATCH /api/admin/orders/:id/reject-payment rejects invalid TrxID and cance
   assert.strictEqual(rejectRes.body.data.rejectionReason, 'Nagad TrxID not found in merchant balance log');
 });
 
+test('PATCH /api/menu/items/:id allows Cashier to update product price and name', async () => {
+  const res = await request(app)
+    .patch('/api/menu/items/item_1')
+    .set('Authorization', `Bearer ${cashierToken}`)
+    .send({
+      name: { bn: 'থাই স্যুপ স্পেশাল', en: 'Special Thai Soup' },
+      basePrice: 230
+    });
+
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.body.success, true);
+  assert.strictEqual(res.body.data.basePrice, 230);
+  assert.strictEqual(res.body.data.name.en, 'Special Thai Soup');
+  assert.strictEqual(res.body.data.name.bn, 'থাই স্যুপ স্পেশাল');
+});
+
+test('PATCH /api/menu/items/:id allows Owner to update product price and name', async () => {
+  const res = await request(app)
+    .patch('/api/menu/items/item_1')
+    .set('Authorization', `Bearer ${ownerToken}`)
+    .send({
+      name: { bn: 'থাই স্যুপ', en: 'Thai Soup' },
+      basePrice: 220
+    });
+
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.body.success, true);
+  assert.strictEqual(res.body.data.basePrice, 220);
+  assert.strictEqual(res.body.data.name.en, 'Thai Soup');
+});
+
+test('PATCH /api/menu/items/:id rejects invalid price or unauthenticated access', async () => {
+  // Unauthenticated
+  const unauthRes = await request(app)
+    .patch('/api/menu/items/item_1')
+    .send({ basePrice: 250 });
+  assert.strictEqual(unauthRes.status, 401);
+
+  // Negative price
+  const negPriceRes = await request(app)
+    .patch('/api/menu/items/item_1')
+    .set('Authorization', `Bearer ${cashierToken}`)
+    .send({ basePrice: -50 });
+  assert.strictEqual(negPriceRes.status, 400);
+  assert.strictEqual(negPriceRes.body.error.code, 'INVALID_PRICE');
+});
+

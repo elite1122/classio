@@ -8,6 +8,8 @@ import {
   rejectOrderPayment,
   updateOrderStatus,
 } from '../services/adminService';
+import { fetchMenuItems } from '../services/menuService';
+import EditProductModal from '../components/common/EditProductModal';
 import {
   Search,
   RefreshCw,
@@ -23,6 +25,8 @@ import {
   DollarSign,
   TrendingUp,
   ShieldAlert,
+  Edit3,
+  Tag,
 } from 'lucide-react';
 
 export default function AdminOrdersPage() {
@@ -30,6 +34,8 @@ export default function AdminOrdersPage() {
   const { lang } = useLanguage();
 
   const [orders, setOrders] = useState([]);
+  const [menuItems, setMenuItems] = useState([]);
+  const [editingItem, setEditingItem] = useState(null);
   const [kpis, setKpis] = useState({
     totalOrdersToday: 0,
     totalRevenueToday: 0,
@@ -66,9 +72,33 @@ export default function AdminOrdersPage() {
     }
   };
 
+  const loadMenuItems = async () => {
+    setIsLoading(true);
+    try {
+      const items = await fetchMenuItems();
+      if (items && Array.isArray(items)) {
+        setMenuItems(items);
+      }
+    } catch (err) {
+      console.warn('Failed to load menu items:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    loadOrders();
+    if (filterTab === 'menu_products') {
+      loadMenuItems();
+    } else {
+      loadOrders();
+    }
   }, [filterTab]);
+
+  const handleItemUpdated = (updated) => {
+    setMenuItems((prev) =>
+      prev.map((i) => (i.id === updated.id ? { ...i, ...updated } : i))
+    );
+  };
 
   const handleVerify = async () => {
     if (!selectedOrderForVerification) return;
@@ -136,6 +166,16 @@ export default function AdminOrdersPage() {
     );
   });
 
+  const filteredMenuItems = menuItems.filter((item) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    const enName = (item.name?.en || '').toLowerCase();
+    const bnName = (item.name?.bn || '').toLowerCase();
+    const code = (item.itemCode || item.id || '').toLowerCase();
+    const category = (item.category || '').toLowerCase();
+    return enName.includes(q) || bnName.includes(q) || code.includes(q) || category.includes(q);
+  });
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header */}
@@ -182,7 +222,7 @@ export default function AdminOrdersPage() {
           </Link>
 
           <button
-            onClick={loadOrders}
+            onClick={() => (filterTab === 'menu_products' ? loadMenuItems() : loadOrders())}
             disabled={isLoading}
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
           >
@@ -250,6 +290,10 @@ export default function AdminOrdersPage() {
             { id: 'Dine-in', label: 'Dine-in' },
             { id: 'Takeaway', label: 'Takeaway' },
             { id: 'Delivery', label: 'Delivery' },
+            {
+              id: 'menu_products',
+              label: lang === 'bn' ? '🍽️ পণ্য ও মূল্য (১৭ টি)' : '🍽️ Products & Prices (17)',
+            },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -271,133 +315,230 @@ export default function AdminOrdersPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search ref, phone, trx..."
+            placeholder={
+              filterTab === 'menu_products'
+                ? (lang === 'bn' ? 'খাবার বা কোড দিয়ে খুঁজুন...' : 'Search dish or item code...')
+                : 'Search ref, phone, trx...'
+            }
             className="w-full bg-surface-card border border-surface-elevated rounded-xl pl-9 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand-primary-500"
           />
         </div>
       </div>
 
-      {/* Orders Data Table */}
-      <div className="bg-surface-card rounded-2xl border border-surface-elevated overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-zinc-300">
-            <thead className="bg-surface-elevated text-zinc-400 font-bold uppercase tracking-wider text-[10px] border-b border-surface-elevated">
-              <tr>
-                <th className="py-3 px-4">Ref / Time</th>
-                <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Items</th>
-                <th className="py-3 px-4">Total</th>
-                <th className="py-3 px-4">Payment</th>
-                <th className="py-3 px-4">Order Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800">
-              {filteredOrders.length === 0 ? (
+      {filterTab === 'menu_products' ? (
+        /* Products & Prices Table for Owner */
+        <div className="bg-surface-card rounded-2xl border border-surface-elevated overflow-hidden">
+          <div className="p-4 border-b border-surface-elevated flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Tag className="w-4 h-4 text-brand-primary-400" />
+                <span>{lang === 'bn' ? 'রেস্তোরাঁর মেনু ও মূল্য তালিকা (১৭ টি সক্রিয় পণ্য)' : 'Restaurant Menu & Pricing (17 Active Items)'}</span>
+              </h3>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                {lang === 'bn'
+                  ? 'অনার এবং ক্যাশিয়ার উভয়ই সরাসরি পণ্যের বাংলা/ইংরেজি নাম এবং বিক্রয় মূল্য পরিবর্তন করতে পারেন।'
+                  : 'Owner and Cashier can edit dish name (Bengali/English) and price directly.'}
+              </p>
+            </div>
+            <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 border border-zinc-700">
+              {filteredMenuItems.length} {lang === 'bn' ? 'টি আইটেম' : 'items'}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-zinc-300">
+              <thead className="bg-surface-elevated text-zinc-400 font-bold uppercase tracking-wider text-[10px] border-b border-surface-elevated">
                 <tr>
-                  <td colSpan={8} className="text-center py-12 text-zinc-500">
-                    No orders matching selected criteria.
-                  </td>
+                  <th className="py-3 px-4">Code</th>
+                  <th className="py-3 px-4">Dish Name (English / বাংলা)</th>
+                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4">Base Price</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
-              ) : (
-                filteredOrders.map((o) => (
-                  <tr key={o.orderToken || o._id} className="hover:bg-surface-elevated/40 transition-colors">
-                    <td className="py-3 px-4 font-mono">
-                      <div className="font-bold text-white">{o.orderRef}</div>
-                      <div className="text-[10px] text-zinc-500">
-                        {new Date(o.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                      </div>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 font-semibold text-white">
-                        {o.saleType === 'Dine-in' ? <UtensilsCrossed className="w-3 h-3 text-brand-primary-400" /> : null}
-                        {o.saleType === 'Takeaway' ? <ShoppingBag className="w-3 h-3 text-cyan-400" /> : null}
-                        {o.saleType === 'Delivery' ? <Bike className="w-3 h-3 text-emerald-400" /> : null}
-                        <span>{o.saleType || o.fulfillmentType}</span>
-                        {o.tableNumber ? (
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 bg-zinc-800 rounded text-brand-primary-400">
-                            {o.tableNumber}
-                          </span>
-                        ) : null}
-                      </span>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-white truncate max-w-[120px]">
-                        {o.customer?.name || 'Walk-in'}
-                      </div>
-                      <div className="text-[10px] text-zinc-500 font-mono">
-                        {o.customer?.phone || '—'}
-                      </div>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <div className="truncate max-w-[140px] text-zinc-300">
-                        {o.items?.map((it) => `${it.quantity}x ${it.name?.en || it.name?.bn || 'Item'}`).join(', ')}
-                      </div>
-                      <div className="text-[10px] text-zinc-500">{o.items?.length || 0} items</div>
-                    </td>
-
-                    <td className="py-3 px-4 font-mono font-black text-brand-primary-400 whitespace-nowrap">
-                      ৳ {o.totalAmount}
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-white flex items-center gap-1">
-                        <span>{o.paymentMethod}</span>
-                        {o.trxId ? (
-                          <span className="text-[10px] text-zinc-400 font-mono">({o.trxId})</span>
-                        ) : null}
-                      </div>
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold mt-0.5 ${
-                          o.paymentStatus === 'Paid'
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                            : o.paymentStatus === 'Verification Pending'
-                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse'
-                            : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
-                        }`}
-                      >
-                        {o.paymentStatus}
-                      </span>
-                    </td>
-
-                    <td className="py-3 px-4">
-                      <select
-                        value={o.orderStatus}
-                        onChange={(e) => handleStatusChange(o.orderToken, e.target.value)}
-                        className="bg-surface-elevated border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-brand-primary-500"
-                      >
-                        <option value="Placed">Placed</option>
-                        <option value="Confirmed">Confirmed</option>
-                        <option value="Preparing">Preparing</option>
-                        <option value="Ready">Ready</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
-                    </td>
-
-                    <td className="py-3 px-4 text-right">
-                      {o.paymentStatus === 'Verification Pending' ? (
-                        <button
-                          onClick={() => setSelectedOrderForVerification(o)}
-                          className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[11px] transition-all shadow-sm"
-                        >
-                          Verify TrxID
-                        </button>
-                      ) : (
-                        <span className="text-[11px] text-zinc-500">Verified</span>
-                      )}
+              </thead>
+              <tbody className="divide-y divide-zinc-800">
+                {filteredMenuItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="text-center py-12 text-zinc-500">
+                      {lang === 'bn' ? 'কোনো পণ্য পাওয়া যায়নি।' : 'No products found.'}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  filteredMenuItems.map((item) => (
+                    <tr key={item.id} className="hover:bg-surface-elevated/40 transition-colors">
+                      <td className="py-3 px-4 font-mono font-bold text-zinc-400">
+                        {item.itemCode || item.id}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-white text-sm">
+                          {item.name?.en || item.name}
+                        </div>
+                        <div className="text-xs text-brand-primary-400/90 font-medium">
+                          {item.name?.bn || '—'}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 capitalize">
+                        <span className="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 text-[11px] font-medium border border-zinc-700">
+                          {item.category}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="text-sm font-black text-brand-primary-400 font-mono">
+                          ৳ {item.basePrice}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            item.isAvailable !== false
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
+                          }`}
+                        >
+                          {item.isAvailable !== false ? (lang === 'bn' ? 'সক্রিয়' : 'Active') : (lang === 'bn' ? 'বন্ধ' : 'Off')}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setEditingItem(item)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-primary-500/10 hover:bg-brand-primary-500 hover:text-black text-brand-primary-400 font-extrabold text-xs transition-all border border-brand-primary-500/30"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          <span>{lang === 'bn' ? 'মূল্য/নাম পরিবর্তন' : 'Edit Price/Name'}</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      ) : (
+        /* Orders Data Table */
+        <div className="bg-surface-card rounded-2xl border border-surface-elevated overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-zinc-300">
+              <thead className="bg-surface-elevated text-zinc-400 font-bold uppercase tracking-wider text-[10px] border-b border-surface-elevated">
+                <tr>
+                  <th className="py-3 px-4">Ref / Time</th>
+                  <th className="py-3 px-4">Type</th>
+                  <th className="py-3 px-4">Customer</th>
+                  <th className="py-3 px-4">Items</th>
+                  <th className="py-3 px-4">Total</th>
+                  <th className="py-3 px-4">Payment</th>
+                  <th className="py-3 px-4">Order Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800">
+                {filteredOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="text-center py-12 text-zinc-500">
+                      No orders matching selected criteria.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredOrders.map((o) => (
+                    <tr key={o.orderToken || o._id} className="hover:bg-surface-elevated/40 transition-colors">
+                      <td className="py-3 px-4 font-mono">
+                        <div className="font-bold text-white">{o.orderRef}</div>
+                        <div className="text-[10px] text-zinc-500">
+                          {new Date(o.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-4">
+                        <span className="inline-flex items-center gap-1 font-semibold text-white">
+                          {o.saleType === 'Dine-in' ? <UtensilsCrossed className="w-3.5 h-3.5 text-brand-primary-400" /> : null}
+                          {o.saleType === 'Takeaway' ? <ShoppingBag className="w-3.5 h-3.5 text-cyan-400" /> : null}
+                          {o.saleType === 'Delivery' ? <Bike className="w-3.5 h-3.5 text-emerald-400" /> : null}
+                          <span>{o.saleType || o.fulfillmentType}</span>
+                          {o.tableNumber ? (
+                            <span className="text-[10px] font-bold px-1.5 py-0.2 bg-zinc-800 rounded text-brand-primary-400">
+                              {o.tableNumber}
+                            </span>
+                          ) : null}
+                        </span>
+                      </td>
+
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-white truncate max-w-[120px]">
+                          {o.customer?.name || 'Walk-in'}
+                        </div>
+                        <div className="text-[10px] text-zinc-500 font-mono">
+                          {o.customer?.phone || '—'}
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-4">
+                        <div className="truncate max-w-[140px] text-zinc-300">
+                          {o.items?.map((it) => `${it.quantity}x ${it.name?.en || it.name?.bn || 'Item'}`).join(', ')}
+                        </div>
+                        <div className="text-[10px] text-zinc-500">{o.items?.length || 0} items</div>
+                      </td>
+
+                      <td className="py-3 px-4 font-mono font-black text-brand-primary-400 whitespace-nowrap">
+                        ৳ {o.totalAmount}
+                      </td>
+
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-white flex items-center gap-1">
+                          <span>{o.paymentMethod}</span>
+                          {o.trxId ? (
+                            <span className="text-[10px] text-zinc-400 font-mono">({o.trxId})</span>
+                          ) : null}
+                        </div>
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold mt-0.5 ${
+                            o.paymentStatus === 'Paid'
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : o.paymentStatus === 'Verification Pending'
+                              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse'
+                              : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                          }`}
+                        >
+                          {o.paymentStatus}
+                        </span>
+                      </td>
+
+                      <td className="py-3 px-4">
+                        <select
+                          value={o.orderStatus}
+                          onChange={(e) => handleStatusChange(o.orderToken, e.target.value)}
+                          className="bg-surface-elevated border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-brand-primary-500"
+                        >
+                          <option value="Placed">Placed</option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="Preparing">Preparing</option>
+                          <option value="Ready">Ready</option>
+                          <option value="Completed">Completed</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
+                      </td>
+
+                      <td className="py-3 px-4 text-right">
+                        {o.paymentStatus === 'Verification Pending' ? (
+                          <button
+                            onClick={() => setSelectedOrderForVerification(o)}
+                            className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[11px] transition-all shadow-sm"
+                          >
+                            Verify TrxID
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-zinc-500">Verified</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Manual Verification Modal */}
       {selectedOrderForVerification ? (
@@ -485,6 +626,16 @@ export default function AdminOrdersPage() {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {/* Edit Product Modal for Owner */}
+      {editingItem ? (
+        <EditProductModal
+          item={editingItem}
+          isOpen={Boolean(editingItem)}
+          onClose={() => setEditingItem(null)}
+          onSuccess={handleItemUpdated}
+        />
       ) : null}
     </div>
   );
