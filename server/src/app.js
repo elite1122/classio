@@ -10,6 +10,9 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 // Route modules
 const healthRoutes = require('./modules/health/health.routes');
+const menuRoutes = require('./modules/menu/menu.routes');
+const deliveryRoutes = require('./modules/delivery/delivery.routes');
+const orderRoutes = require('./modules/orders/order.routes');
 
 const app = express();
 
@@ -31,6 +34,9 @@ app.use('/api', apiLimiter);
 
 // Mount routes
 app.use('/api/health', healthRoutes);
+app.use('/api/menu', menuRoutes);
+app.use('/api/delivery-zones', deliveryRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Root greeting
 app.get('/', (req, res) => {

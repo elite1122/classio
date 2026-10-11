@@ -1,39 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
-import { Plus, Check, ShoppingBag, Search } from 'lucide-react';
-
-const MENU_DATA = [
-  { id: 'item_1', name: { bn: 'থাই স্যুপ', en: 'Thai Soup' }, category: 'soups', basePrice: 220, isMathaNosto: true, isAvailable: true },
-  { id: 'item_2', name: { bn: 'ওয়ানথন', en: 'Wonton' }, category: 'soups', basePrice: 180, isMathaNosto: false, isAvailable: true },
-  { id: 'item_3', name: { bn: 'চিকেন ফ্রাই', en: 'Chicken Fry' }, category: 'chicken', basePrice: 190, isMathaNosto: false, isAvailable: true },
-  { id: 'item_4', name: { bn: 'ক্লাসিও বার্গার', en: 'Classio Burger' }, category: 'burgers', basePrice: 280, isMathaNosto: true, isAvailable: true },
-  { id: 'item_5', name: { bn: 'ক্লাব স্যান্ডউইচ', en: 'Club Sandwich' }, category: 'burgers', basePrice: 240, isMathaNosto: false, isAvailable: true },
-  { id: 'item_6', name: { bn: 'সাব স্যান্ডউইচ', en: 'Sub Sandwich' }, category: 'burgers', basePrice: 220, isMathaNosto: false, isAvailable: true },
-  { id: 'item_7', name: { bn: 'চিকেন শর্মা', en: 'Chicken Shawarma' }, category: 'chicken', basePrice: 160, isMathaNosto: false, isAvailable: true },
-  { id: 'item_8', name: { bn: 'মিট বক্স', en: 'Meat Box' }, category: 'chicken', basePrice: 260, isMathaNosto: true, isAvailable: true },
-  { id: 'item_9', name: { bn: 'বেকড পাস্তা', en: 'Baked Pasta' }, category: 'pasta', basePrice: 320, isMathaNosto: false, isAvailable: true },
-  { id: 'item_10', name: { bn: 'চিকেন চাউমিন', en: 'Chicken Chow Mein' }, category: 'pasta', basePrice: 260, isMathaNosto: false, isAvailable: true },
-  { id: 'item_11', name: { bn: 'চিকেন টেন্ডার্স', en: 'Chicken Tenders' }, category: 'chicken', basePrice: 210, isMathaNosto: false, isAvailable: true },
-  { id: 'item_12', name: { bn: 'চিকেন তেহারি', en: 'Chicken Tehari' }, category: 'chicken', basePrice: 250, isMathaNosto: false, isAvailable: true },
-  { id: 'item_13', name: { bn: 'চিকেন সিজলিং', en: 'Chicken Sizzling' }, category: 'chicken', basePrice: 340, isMathaNosto: false, isAvailable: true },
-  { id: 'item_14', name: { bn: 'বারবিকিউ চিকেন', en: 'BBQ Chicken' }, category: 'chicken', basePrice: 290, isMathaNosto: false, isAvailable: true },
-  { id: 'item_15', name: { bn: 'মশলা চিকেন', en: 'Masala Chicken' }, category: 'chicken', basePrice: 270, isMathaNosto: false, isAvailable: true },
-  { id: 'item_16', name: { bn: 'মেক্সিকান চিকেন', en: 'Mexican Chicken' }, category: 'chicken', basePrice: 290, isMathaNosto: false, isAvailable: true },
-  { id: 'item_17', name: { bn: 'চিকেন উইংস', en: 'Chicken Wings' }, category: 'chicken', basePrice: 200, isMathaNosto: false, isAvailable: true },
-  { id: 'item_18', name: { bn: 'কোকাকোলা (২৫০ মি.লি.)', en: 'Coca-Cola (250ml)' }, category: 'beverages', basePrice: 40, isMathaNosto: false, isAvailable: true },
-  { id: 'item_19', name: { bn: 'মোজো (২৫০ মি.লি.)', en: 'Mojo (250ml)' }, category: 'beverages', basePrice: 30, isMathaNosto: false, isAvailable: true },
-  { id: 'item_20', name: { bn: 'ফ্রুটিকা জুস', en: 'Frutika Juice' }, category: 'beverages', basePrice: 45, isMathaNosto: false, isAvailable: true },
-  { id: 'item_21', name: { bn: 'মিনারেল ওয়াটার (৫০০ মি.লি.)', en: 'Mineral Water (500ml)' }, category: 'beverages', basePrice: 20, isMathaNosto: false, isAvailable: true },
-];
+import { Plus, Check, ShoppingBag, Search, Loader2 } from 'lucide-react';
+import { fetchMenuItems, FALLBACK_MENU_ITEMS } from '../services/menuService';
 
 export default function MenuPage() {
   const { t, lang } = useLanguage();
   const { addItem, totalItemsCount, totalAmount } = useCart();
+  const [menuItems, setMenuItems] = useState(FALLBACK_MENU_ITEMS);
+  const [isLoading, setIsLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [justAddedId, setJustAddedId] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    async function loadData() {
+      setIsLoading(true);
+      const data = await fetchMenuItems(selectedCategory);
+      if (isMounted && data) {
+        setMenuItems(data);
+      }
+      if (isMounted) setIsLoading(false);
+    }
+    loadData();
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedCategory]);
 
   const categories = [
     { id: 'all', label: t('allCategories') },
@@ -44,10 +39,10 @@ export default function MenuPage() {
     { id: 'beverages', label: t('beverages') },
   ];
 
-  const filteredItems = MENU_DATA.filter((item) => {
+  const filteredItems = menuItems.filter((item) => {
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    const itemName = lang === 'bn' ? item.name.bn : item.name.en;
-    const matchesSearch = itemName.toLowerCase().includes(searchQuery.toLowerCase());
+    const itemName = lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name);
+    const matchesSearch = itemName ? itemName.toLowerCase().includes(searchQuery.toLowerCase()) : true;
     return matchesCategory && matchesSearch;
   });
 

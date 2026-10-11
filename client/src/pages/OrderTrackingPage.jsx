@@ -1,33 +1,57 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { CheckCircle2, Clock, ChefHat, Bike, ShieldCheck, ArrowRight } from 'lucide-react';
+import { CheckCircle2, Clock, ChefHat, Bike, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+import { trackOrder } from '../services/orderService';
 
 export default function OrderTrackingPage() {
   const { token } = useParams();
   const { t, lang } = useLanguage();
   const [order, setOrder] = useState(null);
+  const [isFetchingRemote, setIsFetchingRemote] = useState(false);
 
   useEffect(() => {
-    // Load from sessionStorage if placed in this session, or mock for tracking
-    try {
-      const saved = sessionStorage.getItem('classio_last_order');
-      if (saved) {
-        setOrder(JSON.parse(saved));
-      } else {
-        setOrder({
-          token,
-          ref: '#CLS-89214',
-          total: 830,
-          status: 'Confirmed',
-          paymentStatus: 'Paid',
-          fulfillmentType: 'Delivery',
-          createdAt: new Date().toISOString()
-        });
+    let isMounted = true;
+    async function loadOrder() {
+      // 1. Try local session storage first
+      try {
+        const saved = sessionStorage.getItem('classio_last_order');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.token === token) {
+            setOrder(parsed);
+          }
+        }
+      } catch (e) {
+        // ignore
       }
-    } catch {
-      // fallback
+
+      // 2. Fetch live status from backend
+      if (token) {
+        setIsFetchingRemote(true);
+        try {
+          const res = await trackOrder(token);
+          if (isMounted && res?.success && res.data) {
+            setOrder((prev) => ({
+              ...prev,
+              ...res.data,
+              ref: res.data.orderRef,
+              status: res.data.orderStatus,
+              total: res.data.totalAmount,
+            }));
+          }
+        } catch (err) {
+          console.warn('[OrderTracking] Remote lookup unavailable, using local snapshot:', err?.message || err);
+        } finally {
+          if (isMounted) setIsFetchingRemote(false);
+        }
+      }
     }
+
+    loadOrder();
+    return () => {
+      isMounted = false;
+    };
   }, [token]);
 
   return (
@@ -61,31 +85,37 @@ export default function OrderTrackingPage() {
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          {[
-            { step: '1', title: t('statusPlaced'), desc: 'Received', icon: Clock, active: true },
-            { step: '2', title: t('statusConfirmed'), desc: 'Kitchen Queued', icon: ChefHat, active: true },
-            { step: '3', title: t('statusPrep'), desc: 'Cooking', icon: ChefHat, active: false },
-            { step: '4', title: t('statusReady'), desc: 'Ready / Dispatched', icon: Bike, active: false },
-          ].map((s, idx) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={idx}
-                className={`p-4 rounded-2xl border transition-all ${
-                  s.active
-                    ? 'bg-brand-primary-500/10 border-brand-primary-500 text-white'
-                    : 'bg-surface-elevated border-zinc-800 text-zinc-500'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-zinc-400">Step {s.step}</span>
-                  <Icon className={`w-4 h-4 ${s.active ? 'text-brand-primary-400' : 'text-zinc-600'}`} />
+          {(() => {
+            const currentStatus = order?.status || 'Placed';
+            const statusLevels = { Placed: 1, Confirmed: 2, Preparing: 3, Ready: 4, Completed: 4 };
+            const activeLevel = statusLevels[currentStatus] || 1;
+
+            return [
+              { step: '1', title: t('statusPlaced'), desc: 'Received', icon: Clock, active: 1 <= activeLevel },
+              { step: '2', title: t('statusConfirmed'), desc: 'Kitchen Queued', icon: ChefHat, active: 2 <= activeLevel },
+              { step: '3', title: t('statusPrep'), desc: 'Cooking', icon: ChefHat, active: 3 <= activeLevel },
+              { step: '4', title: t('statusReady'), desc: 'Ready / Dispatched', icon: Bike, active: 4 <= activeLevel },
+            ].map((s, idx) => {
+              const Icon = s.icon;
+              return (
+                <div
+                  key={idx}
+                  className={`p-4 rounded-2xl border transition-all ${
+                    s.active
+                      ? 'bg-brand-primary-500/10 border-brand-primary-500 text-white'
+                      : 'bg-surface-elevated border-zinc-800 text-zinc-500'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-bold text-zinc-400">Step {s.step}</span>
+                    <Icon className={`w-4 h-4 ${s.active ? 'text-brand-primary-400' : 'text-zinc-600'}`} />
+                  </div>
+                  <h4 className="text-xs font-extrabold">{s.title}</h4>
+                  <p className="text-[10px] text-zinc-400 mt-0.5">{s.desc}</p>
                 </div>
-                <h4 className="text-xs font-extrabold">{s.title}</h4>
-                <p className="text-[10px] text-zinc-400 mt-0.5">{s.desc}</p>
-              </div>
-            );
-          })}
+              );
+            });
+          })()}
         </div>
 
         <div className="p-4 rounded-xl bg-surface-elevated border border-surface-elevated flex items-center justify-between text-xs">

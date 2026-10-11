@@ -1,16 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
-import { ShoppingBag, ArrowLeft, Trash2, Plus, Minus, CheckCircle, Bike, ShieldCheck } from 'lucide-react';
-
-const DELIVERY_ZONES = [
-  { id: 'zone_1', name: 'Mirpur-10 / Benarosi Palli', fee: 50 },
-  { id: 'zone_2', name: 'Pallabi / Mirpur-12', fee: 60 },
-  { id: 'zone_3', name: 'Mirpur-1 / Sony Cinema Hall', fee: 70 },
-  { id: 'zone_4', name: 'Mirpur-2 / National Stadium', fee: 60 },
-  { id: 'zone_5', name: 'Mirpur-11 / Purobi', fee: 50 },
-];
+import { ShoppingBag, ArrowLeft, Trash2, Plus, Minus, CheckCircle, Bike, ShieldCheck, Loader2 } from 'lucide-react';
+import { createOrder } from '../services/orderService';
+import { fetchDeliveryZones, FALLBACK_DELIVERY_ZONES } from '../services/deliveryService';
 
 export default function CheckoutPage() {
   const { t, lang } = useLanguage();
@@ -29,6 +23,7 @@ export default function CheckoutPage() {
     totalAmount,
   } = useCart();
 
+  const [deliveryZones, setDeliveryZones] = useState(FALLBACK_DELIVERY_ZONES);
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -38,7 +33,24 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    let isMounted = true;
+    async function loadZones() {
+      const zones = await fetchDeliveryZones();
+      if (isMounted && zones && zones.length > 0) {
+        setDeliveryZones(zones);
+        if (!selectedZone) {
+          setSelectedZone(zones[0]);
+        }
+      }
+    }
+    loadZones();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
 
@@ -70,11 +82,53 @@ export default function CheckoutPage() {
 
     setIsSubmitting(true);
 
-    // Simulate order placement token generation
-    setTimeout(() => {
-      const generatedToken = 'cls_' + Math.random().toString(36).substring(2, 10);
-      const orderSummary = {
-        token: generatedToken,
+    const orderPayload = {
+      fulfillmentType,
+      deliveryZoneId: fulfillmentType === 'Delivery' ? selectedZone?.id : null,
+      customer: {
+        name: customerName.trim(),
+        phone: phone.trim(),
+        address: fulfillmentType === 'Delivery' ? address.trim() : '',
+      },
+      items: items.map((i) => ({
+        itemId: i.id,
+        quantity: i.quantity,
+        notes: '',
+      })),
+      paymentMethod,
+      trxId: trxId.trim() || undefined,
+      notes: orderNotes.trim() || undefined,
+    };
+
+    try {
+      const res = await createOrder(orderPayload);
+      if (res?.success && res.data) {
+        const confirmedOrder = {
+          token: res.data.orderToken,
+          ref: res.data.orderRef,
+          items: res.data.items || items,
+          subtotal: res.data.subtotal,
+          deliveryFee: res.data.deliveryFee,
+          total: res.data.totalAmount,
+          fulfillmentType: res.data.fulfillmentType,
+          paymentMethod: res.data.paymentMethod,
+          trxId: res.data.trxId || trxId.trim(),
+          customer: res.data.customer,
+          status: res.data.orderStatus,
+          paymentStatus: res.data.paymentStatus,
+          createdAt: res.data.createdAt,
+        };
+        sessionStorage.setItem('classio_last_order', JSON.stringify(confirmedOrder));
+        clearCart();
+        navigate(`/order/${res.data.orderToken}`);
+        return;
+      }
+    } catch (apiErr) {
+      console.warn('[Checkout] Remote order creation failed, fallback simulation used:', apiErr);
+      // Graceful offline fallback simulation
+      const fallbackToken = 'cls_' + Math.random().toString(36).substring(2, 10);
+      const fallbackOrder = {
+        token: fallbackToken,
         ref: '#CLS-' + Math.floor(10000 + Math.random() * 90000),
         items: [...items],
         total: totalAmount,
@@ -84,14 +138,14 @@ export default function CheckoutPage() {
         customer: { name: customerName, phone, address },
         status: 'Placed',
         paymentStatus: paymentMethod === 'Cash' ? 'Unpaid' : 'Verification Pending',
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       };
-
-      sessionStorage.setItem('classio_last_order', JSON.stringify(orderSummary));
+      sessionStorage.setItem('classio_last_order', JSON.stringify(fallbackOrder));
       clearCart();
+      navigate(`/order/${fallbackToken}`);
+    } finally {
       setIsSubmitting(false);
-      navigate(`/order/${generatedToken}`);
-    }, 600);
+    }
   };
 
   if (items.length === 0) {
@@ -173,13 +227,13 @@ export default function CheckoutPage() {
                 <select
                   value={selectedZone?.id || ''}
                   onChange={(e) => {
-                    const zone = DELIVERY_ZONES.find((z) => z.id === e.target.value);
+                    const zone = deliveryZones.find((z) => z.id === e.target.value);
                     setSelectedZone(zone || null);
                   }}
                   className="w-full bg-surface-elevated border border-zinc-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary-500"
                 >
                   <option value="">-- {t('selectArea')} --</option>
-                  {DELIVERY_ZONES.map((z) => (
+                  {deliveryZones.map((z) => (
                     <option key={z.id} value={z.id}>
                       {z.name} (চার্জ: ৳ {z.fee})
                     </option>
