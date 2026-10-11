@@ -27,9 +27,15 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    if (!error.response) {
+      return Promise.reject({
+        code: 'NETWORK_ERROR',
+        message: 'সার্ভারে সংযোগ করা যাচ্ছে না (Connection Refused)। ব্যাকএন্ড সার্ভার চালু আছে কি না নিশ্চিত করুন।',
+      });
+    }
     const errorResponse = error.response?.data?.error || {
-      code: 'NETWORK_ERROR',
-      message: error.message || 'Unable to connect to server. Please check your internet connection.',
+      code: 'API_ERROR',
+      message: error.response?.data?.message || error.message || 'An unexpected error occurred.',
     };
     return Promise.reject(errorResponse);
   }
