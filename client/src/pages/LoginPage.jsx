@@ -19,7 +19,9 @@ import {
   LogIn,
   LogOut,
   Sparkles,
-  ShoppingBag
+  ShoppingBag,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 export default function LoginPage({ initialMode }) {
@@ -41,14 +43,18 @@ export default function LoginPage({ initialMode }) {
   // Customer Form State
   const [custIdentifier, setCustIdentifier] = useState('');
   const [custPassword, setCustPassword] = useState('');
+  const [showCustPassword, setShowCustPassword] = useState(false);
+
   const [regFullName, setRegFullName] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
+  const [showRegPassword, setShowRegPassword] = useState(false);
 
   // Staff Form State
   const [staffUsername, setStaffUsername] = useState('cashier');
   const [staffPassword, setStaffPassword] = useState('Classio@2026');
+  const [showStaffPassword, setShowStaffPassword] = useState(false);
 
   // UI State
   const [isLoading, setIsLoading] = useState(false);
@@ -354,13 +360,21 @@ export default function LoginPage({ initialMode }) {
                   <div className="relative">
                     <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
-                      type="password"
+                      type={showCustPassword ? 'text' : 'password'}
                       required
                       value={custPassword}
                       onChange={(e) => setCustPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-surface-elevated border border-zinc-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary-500"
+                      className="w-full bg-surface-elevated border border-zinc-700 rounded-xl pl-10 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary-500"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowCustPassword((prev) => !prev)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors p-1"
+                      aria-label={showCustPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showCustPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
 
@@ -459,14 +473,22 @@ export default function LoginPage({ initialMode }) {
                   <div className="relative">
                     <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
-                      type="password"
+                      type={showRegPassword ? 'text' : 'password'}
                       required
                       minLength={6}
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full bg-surface-elevated border border-zinc-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary-500"
+                      className="w-full bg-surface-elevated border border-zinc-700 rounded-xl pl-10 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary-500"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowRegPassword((prev) => !prev)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors p-1"
+                      aria-label={showRegPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
 
@@ -593,13 +615,21 @@ export default function LoginPage({ initialMode }) {
                 <div className="relative">
                   <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
-                    type="password"
+                    type={showStaffPassword ? 'text' : 'password'}
                     required
                     value={staffPassword}
                     onChange={(e) => setStaffPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-surface-elevated border border-zinc-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary-500"
+                    className="w-full bg-surface-elevated border border-zinc-700 rounded-xl pl-10 pr-11 py-2.5 text-sm text-white focus:outline-none focus:border-brand-primary-500"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowStaffPassword((prev) => !prev)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors p-1"
+                    aria-label={showStaffPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showStaffPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
