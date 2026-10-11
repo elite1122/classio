@@ -23,11 +23,11 @@ const DEFAULT_MENU_ITEMS = [
   { id: 'item_15', itemCode: 'CLS-MASA-01', name: { bn: 'মশলা চিকেন', en: 'Masala Chicken' }, category: 'chicken', basePrice: 270, isMathaNosto: false, isAvailable: true, description: { bn: 'ঐতিহ্যবাহী মশলায় ভুনা রসালো চিকেন', en: 'Rich traditional spicy chicken curry' } },
   { id: 'item_16', itemCode: 'CLS-MEXI-01', name: { bn: 'মেক্সিকান চিকেন', en: 'Mexican Chicken' }, category: 'chicken', basePrice: 290, isMathaNosto: false, isAvailable: true, description: { bn: 'ট্যাঙ্গি মেক্সিকান হার্ব ও চিলি ফ্লেক্স চিকেন', en: 'Zesty Mexican herb infused spicy chicken' } },
   { id: 'item_17', itemCode: 'CLS-WING-01', name: { bn: 'চিকেন উইংস (৬ পিস)', en: 'Chicken Wings (6 pcs)' }, category: 'chicken', basePrice: 200, isMathaNosto: false, isAvailable: true, description: { bn: 'স্পাইসি হট অ্যান্ড সুইট ক্রিস্পি উইংস', en: 'Hot & sweet glazed crispy chicken wings' } },
-  // Verified Beverages from Bazar sheet
-  { id: 'item_18', itemCode: 'CLS-COKE-01', name: { bn: 'কোকাকোলা (২৫০ মি.লি.)', en: 'Coca-Cola (250ml)' }, category: 'beverages', basePrice: 40, isMathaNosto: false, isAvailable: true, description: { bn: 'ঠান্ডা রিফ্রেশিং কোকাকোলা', en: 'Chilled refreshing Coca-Cola can' } },
-  { id: 'item_19', itemCode: 'CLS-MOJO-01', name: { bn: 'মোজো (২৫০ মি.লি.)', en: 'Mojo (250ml)' }, category: 'beverages', basePrice: 30, isMathaNosto: false, isAvailable: true, description: { bn: 'ঠান্ডা মোজো কোলা', en: 'Chilled Mojo cola' } },
-  { id: 'item_20', itemCode: 'CLS-FRUT-01', name: { bn: 'ফ্রুটিকা জুস', en: 'Frutika Juice' }, category: 'beverages', basePrice: 45, isMathaNosto: false, isAvailable: true, description: { bn: 'ম্যাঙ্গো ফ্রুট ড্রিংক', en: 'Refreshing mango fruit drink' } },
-  { id: 'item_21', itemCode: 'CLS-WATR-01', name: { bn: 'মিনারেল ওয়াটার (৫০০ মি.লি.)', en: 'Mineral Water (500ml)' }, category: 'beverages', basePrice: 20, isMathaNosto: false, isAvailable: true, description: { bn: 'বিশুদ্ধ বোতলজাত পানি', en: 'Pure packaged drinking water' } }
+  // Auxiliary beverages (inactive/off per source document of 17 active kitchen products)
+  { id: 'item_18', itemCode: 'CLS-COKE-01', name: { bn: 'কোকাকোলা (২৫০ মি.লি.)', en: 'Coca-Cola (250ml)' }, category: 'beverages', basePrice: 40, isMathaNosto: false, isAvailable: false, description: { bn: 'ঠান্ডা রিফ্রেশিং কোকাকোলা', en: 'Chilled refreshing Coca-Cola can' } },
+  { id: 'item_19', itemCode: 'CLS-MOJO-01', name: { bn: 'মোজো (২৫০ মি.লি.)', en: 'Mojo (250ml)' }, category: 'beverages', basePrice: 30, isMathaNosto: false, isAvailable: false, description: { bn: 'ঠান্ডা মোজো কোলা', en: 'Chilled Mojo cola' } },
+  { id: 'item_20', itemCode: 'CLS-FRUT-01', name: { bn: 'ফ্রুটিকা জুস', en: 'Frutika Juice' }, category: 'beverages', basePrice: 45, isMathaNosto: false, isAvailable: false, description: { bn: 'ম্যাঙ্গো ফ্রুট ড্রিংক', en: 'Refreshing mango fruit drink' } },
+  { id: 'item_21', itemCode: 'CLS-WATR-01', name: { bn: 'মিনারেল ওয়াটার (৫০০ মি.লি.)', en: 'Mineral Water (500ml)' }, category: 'beverages', basePrice: 20, isMathaNosto: false, isAvailable: false, description: { bn: 'বিশুদ্ধ বোতলজাত পানি', en: 'Pure packaged drinking water' } }
 ];
 
 const DEFAULT_CATEGORIES = [
@@ -51,11 +51,12 @@ async function getMenuItems(categoryFilter = null) {
     if (items.length > 0) return items;
   }
 
-  // Fallback to in-memory authentic catalog
+  // Fallback to in-memory authentic catalog (only active products)
+  const activeItems = DEFAULT_MENU_ITEMS.filter((i) => i.isAvailable !== false);
   if (categoryFilter && categoryFilter !== 'all') {
-    return DEFAULT_MENU_ITEMS.filter((i) => i.category === categoryFilter);
+    return activeItems.filter((i) => i.category === categoryFilter);
   }
-  return DEFAULT_MENU_ITEMS;
+  return activeItems;
 }
 
 async function getMenuItemById(id) {

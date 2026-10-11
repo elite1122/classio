@@ -61,13 +61,15 @@ export default function PosPage() {
     loadMenu();
   }, []);
 
-  // Filter menu
-  const filteredItems = menuItems.filter((item) => {
-    const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
-    const name = lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name);
-    const matchesSearch = name ? name.toLowerCase().includes(searchQuery.toLowerCase()) : true;
-    return matchesCat && matchesSearch;
-  });
+  // Filter menu (only active available items)
+  const filteredItems = menuItems
+    .filter((item) => item.isAvailable !== false)
+    .filter((item) => {
+      const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
+      const name = lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name);
+      const matchesSearch = name ? name.toLowerCase().includes(searchQuery.toLowerCase()) : true;
+      return matchesCat && matchesSearch;
+    });
 
   // Cart operations
   const handleAddItem = (item) => {
@@ -259,7 +261,9 @@ export default function PosPage() {
                   { id: 'pasta', label: 'Pasta' },
                   { id: 'chicken', label: 'Chicken' },
                   { id: 'beverages', label: 'Drinks' },
-                ].map((c) => (
+                ]
+                  .filter((c) => c.id === 'all' || menuItems.some((item) => item.category === c.id && item.isAvailable !== false))
+                  .map((c) => (
                   <button
                     key={c.id}
                     onClick={() => setSelectedCategory(c.id)}

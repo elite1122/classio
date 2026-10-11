@@ -129,20 +129,20 @@ test('POST /api/pos/orders successfully creates a Dine-in POS order', async () =
       customerName: 'Walk-in Table 3',
       items: [
         { itemId: 'item_1', quantity: 1 }, // Thai Soup @ 220
-        { itemId: 'item_18', quantity: 2 } // Coca-Cola @ 40 x 2 = 80
+        { itemId: 'item_2', quantity: 1 } // Wonton @ 180
       ],
-      discountPercent: 5, // 5% of 300 = 15
+      discountPercent: 5, // 5% of 400 = 20
       paymentMethod: 'Cash',
       paidAmount: 500
     });
 
   assert.strictEqual(res.status, 201);
   assert.strictEqual(res.body.success, true);
-  assert.strictEqual(res.body.data.subtotal, 300);
-  assert.strictEqual(res.body.data.discountAmount, 15);
-  assert.strictEqual(res.body.data.totalAmount, 285);
+  assert.strictEqual(res.body.data.subtotal, 400);
+  assert.strictEqual(res.body.data.discountAmount, 20);
+  assert.strictEqual(res.body.data.totalAmount, 380);
   assert.strictEqual(res.body.data.paidAmount, 500);
-  assert.strictEqual(res.body.data.changeAmount, 215);
+  assert.strictEqual(res.body.data.changeAmount, 120);
   assert.strictEqual(res.body.data.orderStatus, 'Confirmed');
   assert.strictEqual(res.body.data.paymentStatus, 'Paid');
   assert.strictEqual(res.body.data.tableNumber, '3');

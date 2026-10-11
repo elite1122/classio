@@ -30,21 +30,27 @@ export default function MenuPage() {
     };
   }, [selectedCategory]);
 
-  const categories = [
+  const allCategoryDefinitions = [
     { id: 'all', label: t('allCategories') },
     { id: 'soups', label: t('soups') },
+    { id: 'chicken', label: t('chicken') },
     { id: 'burgers', label: t('burgers') },
     { id: 'pasta', label: t('pasta') },
-    { id: 'chicken', label: t('chicken') },
     { id: 'beverages', label: t('beverages') },
   ];
 
-  const filteredItems = menuItems.filter((item) => {
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    const itemName = lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name);
-    const matchesSearch = itemName ? itemName.toLowerCase().includes(searchQuery.toLowerCase()) : true;
-    return matchesCategory && matchesSearch;
-  });
+  const categories = allCategoryDefinitions.filter(
+    (c) => c.id === 'all' || menuItems.some((item) => item.category === c.id && item.isAvailable !== false)
+  );
+
+  const filteredItems = menuItems
+    .filter((item) => item.isAvailable !== false)
+    .filter((item) => {
+      const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
+      const itemName = lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name);
+      const matchesSearch = itemName ? itemName.toLowerCase().includes(searchQuery.toLowerCase()) : true;
+      return matchesCategory && matchesSearch;
+    });
 
   const handleAdd = (item) => {
     addItem(item, 1);
