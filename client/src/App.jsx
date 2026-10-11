@@ -6,8 +6,9 @@ import MenuPage from './pages/MenuPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrderTrackingPage from './pages/OrderTrackingPage';
 import PosPage from './pages/PosPage';
-import KitchenPlaceholderPage from './pages/KitchenPlaceholderPage';
+import KitchenPage from './pages/KitchenPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
+import InventoryPage from './pages/InventoryPage';
 import LoginPage from './pages/LoginPage';
 
 export default function App() {
@@ -28,7 +29,8 @@ export default function App() {
         {/* Staff & Administration Modules */}
         <Route path="/pos" element={<PosPage />} />
         <Route path="/admin" element={<AdminOrdersPage />} />
-        <Route path="/kitchen/*" element={<KitchenPlaceholderPage />} />
+        <Route path="/admin/inventory" element={<InventoryPage />} />
+        <Route path="/kitchen" element={<KitchenPage />} />
 
         {/* 404 Catch All */}
         <Route

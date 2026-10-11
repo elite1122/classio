@@ -166,16 +166,51 @@ async function seed() {
       );
     }
 
-    // 6. Report collection counts
+    // 6. Seed Ingredients, Recipes, and Batches
+    const { DEFAULT_INGREDIENTS, DEFAULT_RECIPES, DEFAULT_BATCHES } = require('../modules/inventory/inventory.repository');
+    console.log(`Seeding ingredients (${DEFAULT_INGREDIENTS.length} items)...`);
+    for (const ing of DEFAULT_INGREDIENTS) {
+      await db.collection('ingredients').updateOne(
+        { id: ing.id },
+        { $set: { ...ing, updatedAt: new Date() } },
+        { upsert: true }
+      );
+    }
+
+    console.log(`Seeding recipes (${DEFAULT_RECIPES.length} BOMs)...`);
+    for (const rec of DEFAULT_RECIPES) {
+      await db.collection('recipes').updateOne(
+        { itemId: rec.itemId },
+        { $set: { ...rec, updatedAt: new Date() } },
+        { upsert: true }
+      );
+    }
+
+    console.log(`Seeding FIFO inventory batches (${DEFAULT_BATCHES.length} batches)...`);
+    for (const bat of DEFAULT_BATCHES) {
+      await db.collection('inventory_batches').updateOne(
+        { id: bat.id },
+        { $set: { ...bat, updatedAt: new Date() } },
+        { upsert: true }
+      );
+    }
+
+    // 7. Report collection counts
     const itemCount = await db.collection('menu_items').countDocuments();
     const zoneCount = await db.collection('delivery_zones').countDocuments();
     const userCount = await db.collection('users').countDocuments();
+    const ingCount = await db.collection('ingredients').countDocuments();
+    const recCount = await db.collection('recipes').countDocuments();
+    const batCount = await db.collection('inventory_batches').countDocuments();
 
     console.log('\n--- MongoDB Atlas Seed Completed Successfully! ---');
     console.log(`Database: ${DB_NAME}`);
     console.log(`Collection 'menu_items': ${itemCount} documents`);
     console.log(`Collection 'delivery_zones': ${zoneCount} documents`);
     console.log(`Collection 'users': ${userCount} documents`);
+    console.log(`Collection 'ingredients': ${ingCount} documents`);
+    console.log(`Collection 'recipes': ${recCount} documents`);
+    console.log(`Collection 'inventory_batches': ${batCount} documents`);
     console.log('--------------------------------------------------\n');
   } catch (err) {
     console.error('Seed execution error:', err);

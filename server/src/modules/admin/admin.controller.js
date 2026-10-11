@@ -2,6 +2,7 @@
  * Admin & Cashier Order Management Controller
  */
 const orderRepo = require('../orders/order.repository');
+const inventoryRepo = require('../inventory/inventory.repository');
 
 async function getOrders(req, res, next) {
   try {
@@ -75,6 +76,9 @@ async function verifyPayment(req, res, next) {
       },
       paymentNotes: notes || ''
     });
+
+    // Deduct recipe stock via FIFO
+    await inventoryRepo.deductRecipeStock(order, req.user.username);
 
     await orderRepo.logAudit({
       action: 'PAYMENT_VERIFIED',

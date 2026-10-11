@@ -63,10 +63,22 @@ export default function CustomerLayout() {
               POS
             </Link>
             <Link
+              to="/kitchen"
+              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
+            >
+              Kitchen (KDS)
+            </Link>
+            <Link
               to="/admin"
               className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
             >
               Admin
+            </Link>
+            <Link
+              to="/admin/inventory"
+              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
+            >
+              Inventory
             </Link>
             <Link
               to="/login"

@@ -6,6 +6,7 @@ const { v4: uuidv4 } = require('crypto');
 const config = require('../../config/env');
 const menuRepo = require('../menu/menu.repository');
 const orderRepo = require('../orders/order.repository');
+const inventoryRepo = require('../inventory/inventory.repository');
 
 function generateOrderRef() {
   const num = Math.floor(10000 + Math.random() * 90000);
@@ -143,7 +144,10 @@ async function createPosOrder(req, res, next) {
 
     const saved = await orderRepo.saveOrder(orderDoc);
 
-    // 6. Audit log if discount was given
+    // 6. Automatic FIFO Recipe Stock Deduction
+    await inventoryRepo.deductRecipeStock(orderDoc, req.user.username);
+
+    // 7. Audit log if discount was given
     if (discountAmount > 0) {
       await orderRepo.logAudit({
         action: 'DISCOUNT_APPLIED',
