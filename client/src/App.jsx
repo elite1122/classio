@@ -12,6 +12,7 @@ import InventoryPage from './pages/InventoryPage';
 import BazarPage from './pages/BazarPage';
 import SuppliersPage from './pages/SuppliersPage';
 import DailyClosingPage from './pages/DailyClosingPage';
+import ReportsPage from './pages/ReportsPage';
 import LoginPage from './pages/LoginPage';
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/pos" element={<PosPage />} />
         <Route path="/pos/closing" element={<DailyClosingPage />} />
         <Route path="/admin" element={<AdminOrdersPage />} />
+        <Route path="/admin/reports" element={<ReportsPage />} />
         <Route path="/admin/inventory" element={<InventoryPage />} />
         <Route path="/admin/bazar" element={<BazarPage />} />
         <Route path="/admin/suppliers" element={<SuppliersPage />} />

@@ -151,6 +151,12 @@ export default function AdminOrdersPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            to="/admin/reports"
+            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-brand-primary-400 hover:text-brand-primary-300 border border-brand-primary-500/30 text-xs font-bold transition-all"
+          >
+            📊 Reports
+          </Link>
+          <Link
             to="/admin/inventory"
             className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
           >
@@ -158,7 +164,7 @@ export default function AdminOrdersPage() {
           </Link>
           <Link
             to="/admin/bazar"
-            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-brand-primary-400 hover:text-brand-primary-300 border border-brand-primary-500/30 text-xs font-bold transition-all"
+            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
           >
             + Bazar
           </Link>

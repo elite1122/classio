@@ -81,6 +81,12 @@ export default function CustomerLayout() {
               Admin
             </Link>
             <Link
+              to="/admin/reports"
+              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
+            >
+              Reports
+            </Link>
+            <Link
               to="/admin/inventory"
               className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
             >
