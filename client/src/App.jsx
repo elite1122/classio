@@ -19,16 +19,15 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Customer Ordering Portal */}
+        {/* Public Customer Ordering Portal & Auth */}
         <Route path="/" element={<CustomerLayout />}>
           <Route index element={<HomePage />} />
           <Route path="menu" element={<MenuPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="order/:token" element={<OrderTrackingPage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<LoginPage initialMode="register" />} />
         </Route>
-
-        {/* Staff Authentication */}
-        <Route path="/login" element={<LoginPage />} />
 
         {/* Staff & Administration Modules */}
         <Route path="/pos" element={<PosPage />} />

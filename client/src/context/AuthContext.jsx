@@ -34,6 +34,7 @@ export function AuthProvider({ children }) {
   const isOwner = user?.role === 'Owner';
   const isCashier = user?.role === 'Cashier' || isOwner;
   const isKitchen = user?.role === 'Kitchen' || isOwner;
+  const isCustomer = user?.role === 'Customer';
 
   return (
     <AuthContext.Provider
@@ -46,6 +47,7 @@ export function AuthProvider({ children }) {
         isOwner,
         isCashier,
         isKitchen,
+        isCustomer,
       }}
     >
       {children}

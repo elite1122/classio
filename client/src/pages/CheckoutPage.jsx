@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
-import { ShoppingBag, ArrowLeft, Trash2, Plus, Minus, CheckCircle, Bike, ShieldCheck, Loader2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { ShoppingBag, ArrowLeft, Trash2, Plus, Minus, CheckCircle, Bike, ShieldCheck, Loader2, UserCheck, LogIn } from 'lucide-react';
 import { createOrder } from '../services/orderService';
 import { fetchDeliveryZones, FALLBACK_DELIVERY_ZONES } from '../services/deliveryService';
 
 export default function CheckoutPage() {
   const { t, lang } = useLanguage();
+  const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const {
     items,
@@ -24,14 +26,21 @@ export default function CheckoutPage() {
   } = useCart();
 
   const [deliveryZones, setDeliveryZones] = useState(FALLBACK_DELIVERY_ZONES);
-  const [customerName, setCustomerName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [customerName, setCustomerName] = useState(user?.fullName || '');
+  const [phone, setPhone] = useState(user?.phone || '');
   const [address, setAddress] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('Cash');
   const [trxId, setTrxId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      if (!customerName && user.fullName) setCustomerName(user.fullName);
+      if (!phone && user.phone) setPhone(user.phone);
+    }
+  }, [user]);
 
   useEffect(() => {
     let isMounted = true;
@@ -245,9 +254,26 @@ export default function CheckoutPage() {
 
           {/* Contact Details */}
           <div className="bg-surface-card rounded-2xl p-5 border border-surface-elevated space-y-4">
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider text-zinc-400">
-              ২. {lang === 'bn' ? 'আপনার তথ্য দিন' : 'Contact Information'}
-            </h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider text-zinc-400">
+                ২. {lang === 'bn' ? 'আপনার তথ্য দিন' : 'Contact Information'}
+              </h3>
+              {isAuthenticated && user ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+                  <UserCheck className="w-3.5 h-3.5" />
+                  <span>{user.fullName || user.username}</span>
+                </span>
+              ) : (
+                <Link
+                  to="/login"
+                  state={{ from: { pathname: '/checkout' } }}
+                  className="inline-flex items-center gap-1 text-xs text-brand-primary-400 hover:underline font-bold"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>{lang === 'bn' ? 'লগইন করুন (ঐচ্ছিক)' : 'Sign In (Optional)'}</span>
+                </Link>
+              )}
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">

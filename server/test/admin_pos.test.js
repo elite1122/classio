@@ -40,6 +40,50 @@ test('POST /api/auth/login logs in Owner and returns JWT', async () => {
   ownerToken = res.body.data.token;
 });
 
+test('POST /api/auth/register validates phone and creates new customer', async () => {
+  const testPhone = `0171${Math.floor(1000000 + Math.random() * 9000000)}`;
+  const res = await request(app)
+    .post('/api/auth/register')
+    .send({
+      fullName: 'Tahmid Khan',
+      phone: testPhone,
+      email: 'tahmid@example.com',
+      password: 'password123'
+    });
+
+  assert.strictEqual(res.status, 201);
+  assert.strictEqual(res.body.success, true);
+  assert(res.body.data.token);
+  assert.strictEqual(res.body.data.user.role, 'Customer');
+  assert.strictEqual(res.body.data.user.fullName, 'Tahmid Khan');
+
+  // Verify login with phone number works
+  const loginRes = await request(app)
+    .post('/api/auth/login')
+    .send({
+      phone: testPhone,
+      password: 'password123'
+    });
+
+  assert.strictEqual(loginRes.status, 200);
+  assert.strictEqual(loginRes.body.success, true);
+  assert.strictEqual(loginRes.body.data.user.role, 'Customer');
+});
+
+test('POST /api/auth/register rejects invalid phone number', async () => {
+  const res = await request(app)
+    .post('/api/auth/register')
+    .send({
+      fullName: 'Invalid User',
+      phone: '12345',
+      password: 'password123'
+    });
+
+  assert.strictEqual(res.status, 400);
+  assert.strictEqual(res.body.success, false);
+  assert.strictEqual(res.body.error.code, 'INVALID_PHONE');
+});
+
 test('GET /api/auth/me returns current session user', async () => {
   const res = await request(app)
     .get('/api/auth/me')

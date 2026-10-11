@@ -1,14 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
 import LanguageToggle from '../components/common/LanguageToggle';
-import { ShoppingBag, UtensilsCrossed, Clock, MapPin, Phone } from 'lucide-react';
+import {
+  ShoppingBag,
+  Clock,
+  MapPin,
+  Phone,
+  User,
+  LogOut,
+  ChevronDown,
+  Store,
+  ChefHat,
+  ShieldCheck
+} from 'lucide-react';
 
 export default function CustomerLayout() {
+  const { user, isAuthenticated, logout } = useAuth();
   const { t, lang } = useLanguage();
-  const { totalItemsCount, totalAmount } = useCart();
+  const { totalItemsCount } = useCart();
   const location = useLocation();
+  const [isStaffMenuOpen, setIsStaffMenuOpen] = useState(false);
 
   return (
     <div className={`min-h-screen flex flex-col bg-surface-pitch text-white ${lang === 'bn' ? 'font-bengali' : 'font-sans'}`}>
@@ -18,11 +32,11 @@ export default function CustomerLayout() {
       </div>
 
       {/* Main Header / Navigation */}
-      <header className="sticky top-0 z-40 bg-surface-pitch/90 backdrop-blur-md border-b border-surface-card">
+      <header className="sticky top-0 z-40 bg-surface-pitch/95 backdrop-blur-md border-b border-surface-card">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
           {/* Logo & Brand Identity */}
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="relative w-11 h-11 sm:w-13 sm:h-13 rounded-full overflow-hidden border-2 border-brand-primary-500 shadow-md group-hover:scale-105 transition-transform">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-brand-primary-500 shadow-md group-hover:scale-105 transition-transform">
               <img
                 src="/logo.jpeg"
                 alt="Classio Logo"
@@ -46,79 +60,101 @@ export default function CustomerLayout() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
             <Link
               to="/"
-              className={`hover:text-brand-primary-400 transition-colors ${location.pathname === '/' ? 'text-brand-primary-500' : 'text-zinc-300'}`}
+              className={`hover:text-brand-primary-400 transition-colors ${location.pathname === '/' ? 'text-brand-primary-500 font-bold' : 'text-zinc-300'}`}
             >
               {t('home')}
             </Link>
             <Link
               to="/menu"
-              className={`hover:text-brand-primary-400 transition-colors ${location.pathname === '/menu' ? 'text-brand-primary-500' : 'text-zinc-300'}`}
+              className={`hover:text-brand-primary-400 transition-colors ${location.pathname === '/menu' ? 'text-brand-primary-500 font-bold' : 'text-zinc-300'}`}
             >
               {t('menu')}
             </Link>
-            <Link
-              to="/pos"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              POS
-            </Link>
-            <Link
-              to="/pos/closing"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Closing
-            </Link>
-            <Link
-              to="/kitchen"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Kitchen
-            </Link>
-            <Link
-              to="/admin"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Admin
-            </Link>
-            <Link
-              to="/admin/reports"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Reports
-            </Link>
-            <Link
-              to="/admin/inventory"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Inventory
-            </Link>
-            <Link
-              to="/admin/bazar"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Bazar
-            </Link>
-            <Link
-              to="/admin/suppliers"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Suppliers
-            </Link>
-            <Link
-              to="/login"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
-            >
-              Login
-            </Link>
+
+            {/* Staff Portals Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsStaffMenuOpen((prev) => !prev)}
+                onBlur={() => setTimeout(() => setIsStaffMenuOpen(false), 200)}
+                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-surface-card hover:bg-surface-elevated text-zinc-300 border border-surface-elevated font-semibold transition-all"
+              >
+                <span>{lang === 'bn' ? 'স্টাফ পোর্টাল' : 'Staff Portals'}</span>
+                <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+              </button>
+
+              {isStaffMenuOpen ? (
+                <div className="absolute right-0 mt-2 w-48 bg-surface-card border border-surface-elevated rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+                  <Link
+                    to="/pos"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-surface-elevated hover:text-brand-primary-400"
+                  >
+                    <Store className="w-3.5 h-3.5 text-brand-primary-500" />
+                    <span>POS Terminal</span>
+                  </Link>
+                  <Link
+                    to="/kitchen"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-surface-elevated hover:text-brand-primary-400"
+                  >
+                    <ChefHat className="w-3.5 h-3.5 text-amber-500" />
+                    <span>Kitchen Display</span>
+                  </Link>
+                  <Link
+                    to="/admin"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-surface-elevated hover:text-brand-primary-400"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>Admin Dashboard</span>
+                  </Link>
+                  <Link
+                    to="/admin/reports"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-surface-elevated hover:text-brand-primary-400"
+                  >
+                    <span>Reports & Closing</span>
+                  </Link>
+                </div>
+              ) : null}
+            </div>
           </nav>
 
-          {/* Action Area: Language Switcher + Cart Button */}
-          <div className="flex items-center gap-3">
+          {/* Action Area: Language Switcher + Login/Register + Cart */}
+          <div className="flex items-center gap-2 sm:gap-3">
             <LanguageToggle />
 
+            {/* Auth Button: Login / Register or Profile */}
+            {isAuthenticated && user ? (
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/login"
+                  title="My Account"
+                  className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-surface-card hover:bg-surface-elevated border border-brand-primary-500/40 text-xs sm:text-sm font-bold text-brand-primary-400 transition-all"
+                >
+                  <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-primary-400" />
+                  <span className="max-w-[70px] sm:max-w-[100px] truncate">{user.fullName || user.username}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={logout}
+                  title={t('logout')}
+                  className="p-1.5 sm:p-2 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-surface-card border border-surface-card hover:border-surface-elevated transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-200 hover:text-white font-bold text-xs sm:text-sm border border-surface-elevated transition-all shadow-sm"
+              >
+                <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-primary-400" />
+                <span>{t('loginRegister')}</span>
+              </Link>
+            )}
+
+            {/* Cart Button */}
             <Link
               to="/checkout"
-              className="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-primary-500 hover:bg-brand-primary-400 active:scale-95 text-black font-bold text-sm shadow-lg shadow-brand-primary-500/20 transition-all"
+              className="relative inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-brand-primary-500 hover:bg-brand-primary-400 active:scale-95 text-black font-extrabold text-xs sm:text-sm shadow-lg shadow-brand-primary-500/20 transition-all"
             >
               <ShoppingBag className="w-4 h-4" />
               <span className="hidden sm:inline">{t('cart')}</span>
@@ -168,16 +204,22 @@ export default function CustomerLayout() {
           </div>
 
           <div className="text-xs space-y-2">
-            <h4 className="text-sm font-semibold text-white mb-2">{lang === 'bn' ? 'স্টাফ এক্সেস' : 'Staff Portals'}</h4>
+            <h4 className="text-sm font-semibold text-white mb-2">{lang === 'bn' ? 'কুইক লিংক ও স্টাফ' : 'Quick Links & Staff'}</h4>
             <div className="flex flex-wrap gap-2">
-              <Link to="/pos" className="px-2.5 py-1 rounded bg-surface-card hover:bg-surface-elevated text-zinc-300">
-                POS Terminal
+              <Link to="/login" className="px-2.5 py-1 rounded bg-surface-card hover:bg-surface-elevated text-zinc-300">
+                {lang === 'bn' ? 'লগইন / একাউন্ট' : 'Login / Account'}
               </Link>
-              <Link to="/kitchen/queue" className="px-2.5 py-1 rounded bg-surface-card hover:bg-surface-elevated text-zinc-300">
-                Kitchen KDS
+              <Link to="/register" className="px-2.5 py-1 rounded bg-surface-card hover:bg-surface-elevated text-zinc-300">
+                {lang === 'bn' ? 'নতুন রেজিস্ট্রেশন' : 'Register'}
+              </Link>
+              <Link to="/pos" className="px-2.5 py-1 rounded bg-surface-card hover:bg-surface-elevated text-zinc-300">
+                POS
+              </Link>
+              <Link to="/kitchen" className="px-2.5 py-1 rounded bg-surface-card hover:bg-surface-elevated text-zinc-300">
+                Kitchen
               </Link>
               <Link to="/admin" className="px-2.5 py-1 rounded bg-surface-card hover:bg-surface-elevated text-zinc-300">
-                Admin Portal
+                Admin
               </Link>
             </div>
           </div>
