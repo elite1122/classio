@@ -9,6 +9,9 @@ import PosPage from './pages/PosPage';
 import KitchenPage from './pages/KitchenPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import InventoryPage from './pages/InventoryPage';
+import BazarPage from './pages/BazarPage';
+import SuppliersPage from './pages/SuppliersPage';
+import DailyClosingPage from './pages/DailyClosingPage';
 import LoginPage from './pages/LoginPage';
 
 export default function App() {
@@ -28,8 +31,11 @@ export default function App() {
 
         {/* Staff & Administration Modules */}
         <Route path="/pos" element={<PosPage />} />
+        <Route path="/pos/closing" element={<DailyClosingPage />} />
         <Route path="/admin" element={<AdminOrdersPage />} />
         <Route path="/admin/inventory" element={<InventoryPage />} />
+        <Route path="/admin/bazar" element={<BazarPage />} />
+        <Route path="/admin/suppliers" element={<SuppliersPage />} />
         <Route path="/kitchen" element={<KitchenPage />} />
 
         {/* 404 Catch All */}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -148,14 +149,41 @@ export default function AdminOrdersPage() {
           </p>
         </div>
 
-        <button
-          onClick={loadOrders}
-          disabled={isLoading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/admin/inventory"
+            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
+          >
+            Inventory
+          </Link>
+          <Link
+            to="/admin/bazar"
+            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-brand-primary-400 hover:text-brand-primary-300 border border-brand-primary-500/30 text-xs font-bold transition-all"
+          >
+            + Bazar
+          </Link>
+          <Link
+            to="/admin/suppliers"
+            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
+          >
+            Suppliers
+          </Link>
+          <Link
+            to="/pos/closing"
+            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-emerald-400 hover:text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all"
+          >
+            Closing
+          </Link>
+
+          <button
+            onClick={loadOrders}
+            disabled={isLoading}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
       {/* 4 KPI Summary Cards */}

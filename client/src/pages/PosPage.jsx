@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchMenuItems, FALLBACK_MENU_ITEMS } from '../services/menuService';
@@ -20,6 +21,7 @@ import {
   Bike,
   UtensilsCrossed,
   Loader2,
+  Coins,
 } from 'lucide-react';
 
 const TABLES = [
@@ -194,6 +196,15 @@ export default function PosPage() {
             );
           })}
         </div>
+
+        {/* Daily Shift Closing Button */}
+        <Link
+          to="/pos/closing"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-elevated hover:bg-emerald-500 hover:text-black text-emerald-400 text-xs font-bold border border-emerald-500/20 transition-all shadow-sm"
+        >
+          <Coins className="w-4 h-4" />
+          <span>{lang === 'bn' ? 'দৈনিক সমাপনী (Closing)' : 'Shift Closing'}</span>
+        </Link>
       </div>
 
       {/* Main Grid: Left Catalog / Right Bill */}

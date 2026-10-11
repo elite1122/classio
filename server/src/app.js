@@ -18,6 +18,9 @@ const posRoutes = require('./modules/pos/pos.routes');
 const adminRoutes = require('./modules/admin/admin.routes');
 const kitchenRoutes = require('./modules/kitchen/kitchen.routes');
 const inventoryRoutes = require('./modules/inventory/inventory.routes');
+const suppliersRoutes = require('./modules/suppliers/suppliers.routes');
+const bazarRoutes = require('./modules/bazar/bazar.routes');
+const accountingRoutes = require('./modules/accounting/accounting.routes');
 
 const app = express();
 
@@ -47,6 +50,9 @@ app.use('/api/pos', posRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/kitchen', kitchenRoutes);
 app.use('/api/inventory', inventoryRoutes);
+app.use('/api/suppliers', suppliersRoutes);
+app.use('/api/bazar', bazarRoutes);
+app.use('/api/accounting', accountingRoutes);
 
 // Root greeting
 app.get('/', (req, res) => {
