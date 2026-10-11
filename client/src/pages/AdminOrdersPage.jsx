@@ -371,11 +371,22 @@ export default function AdminOrdersPage() {
                         {item.itemCode || item.id}
                       </td>
                       <td className="py-3 px-4">
-                        <div className="font-bold text-white text-sm">
-                          {item.name?.en || item.name}
-                        </div>
-                        <div className="text-xs text-brand-primary-400/90 font-medium">
-                          {item.name?.bn || '—'}
+                        <div className="flex items-center gap-3">
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt=""
+                              className="w-10 h-10 rounded-lg object-cover border border-zinc-700/60 flex-shrink-0"
+                            />
+                          ) : null}
+                          <div>
+                            <div className="font-bold text-white text-sm">
+                              {item.name?.en || item.name}
+                            </div>
+                            <div className="text-xs text-brand-primary-400/90 font-medium">
+                              {item.name?.bn || '—'}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="py-3 px-4 capitalize">

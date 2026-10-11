@@ -312,9 +312,16 @@ export default function PosPage() {
                   <button
                     type="button"
                     onClick={() => handleAddItem(item)}
-                    className="flex-1 text-left active:scale-95 transition-transform"
+                    className="flex-1 text-left active:scale-95 transition-transform flex items-start gap-2.5"
                   >
-                    <div className="pr-6">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt=""
+                        className="w-11 h-11 rounded-lg object-cover flex-shrink-0 border border-zinc-700/60"
+                      />
+                    ) : null}
+                    <div className="pr-6 flex-1 min-w-0">
                       <h3 className="text-xs font-bold text-white group-hover:text-brand-primary-400 line-clamp-1">
                         {lang === 'bn' ? (item.name?.bn || item.name) : (item.name?.en || item.name)}
                       </h3>

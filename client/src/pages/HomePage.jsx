@@ -14,6 +14,7 @@ export default function HomePage() {
       name: { bn: 'থাই স্যুপ', en: 'Thai Soup' },
       price: 220,
       tag: 'Matha Nosto 🤯',
+      imageUrl: '/images/dishes/classio-thai-soup.webp',
       desc: { bn: 'স্পেশাল প্রন ও চিকেন অ্যারোমাটিক থাই স্যুপ', en: 'Rich culinary prawn & chicken aromatic soup' }
     },
     {
@@ -21,6 +22,7 @@ export default function HomePage() {
       name: { bn: 'ক্লাসিও বার্গার', en: 'Classio Burger' },
       price: 280,
       tag: 'Matha Nosto 🤯',
+      imageUrl: '/images/dishes/classio-burger.webp',
       desc: { bn: 'জুসি প্যাটি, গলানো চিজ ও সিগনেচার স্পাইস সস', en: 'Juicy gourmet patty with melted cheese & sauce' }
     },
     {
@@ -28,6 +30,7 @@ export default function HomePage() {
       name: { bn: 'ক্রিস্পি চিকেন ফ্রাই (২ পিস)', en: 'Crispy Chicken Fry (2 pcs)' },
       price: 190,
       tag: 'Popular',
+      imageUrl: '/images/dishes/classio-chicken-fry.webp',
       desc: { bn: 'গোল্ডেন ক্রাঞ্চি কোটিং ও রসালো চিকেন', en: 'Golden crunchy crust with tender spiced chicken' }
     },
     {
@@ -35,6 +38,7 @@ export default function HomePage() {
       name: { bn: 'বেকড পাস্তা', en: 'Oven Baked Pasta' },
       price: 320,
       tag: 'Chef Special',
+      imageUrl: '/images/dishes/classio-baked-pasta.webp',
       desc: { bn: 'ওভেন বেকড ক্রিমি চিজ পাস্তা', en: 'Oven-baked creamy pasta loaded with mozzarella' }
     }
   ];
@@ -135,33 +139,47 @@ export default function HomePage() {
           {featuredItems.map((item) => (
             <div
               key={item.id}
-              className="group bg-surface-card rounded-2xl p-4 border border-surface-elevated hover:border-brand-primary-500/50 transition-all flex flex-col justify-between"
+              className="group bg-surface-card rounded-2xl overflow-hidden border border-surface-elevated hover:border-brand-primary-500/50 transition-all flex flex-col justify-between shadow-lg"
             >
-              <div>
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <span className="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-crimson-600/20 text-brand-crimson-600 border border-brand-crimson-600/30">
-                    {item.tag}
-                  </span>
-                  <span className="text-lg font-black text-brand-primary-400">
-                    ৳ {item.price}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-white group-hover:text-brand-primary-400 transition-colors">
-                  {lang === 'bn' ? item.name.bn : item.name.en}
-                </h3>
-                <p className="text-xs text-zinc-400 mt-1 line-clamp-2">
-                  {lang === 'bn' ? item.desc.bn : item.desc.en}
-                </p>
+              {/* Dish Photo */}
+              <div className="relative aspect-square w-full overflow-hidden bg-surface-elevated">
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={lang === 'bn' ? item.name.bn : item.name.en}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : null}
+                <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/60 backdrop-blur-md text-brand-crimson-400 border border-brand-crimson-600/30">
+                  {item.tag}
+                </span>
               </div>
 
-              <div className="mt-5">
-                <Link
-                  to="/menu"
-                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-surface-elevated hover:bg-brand-primary-500 hover:text-black text-xs font-bold transition-all text-white"
-                >
-                  <Utensils className="w-3.5 h-3.5" />
-                  <span>{t('addToCart')}</span>
-                </Link>
+              <div className="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <h3 className="text-base font-bold text-white group-hover:text-brand-primary-400 transition-colors line-clamp-1">
+                      {lang === 'bn' ? item.name.bn : item.name.en}
+                    </h3>
+                    <span className="text-base font-black text-brand-primary-400 whitespace-nowrap">
+                      ৳ {item.price}
+                    </span>
+                  </div>
+                  <p className="text-xs text-zinc-400 mt-1 line-clamp-2">
+                    {lang === 'bn' ? item.desc.bn : item.desc.en}
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-surface-elevated">
+                  <Link
+                    to="/menu"
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-surface-elevated hover:bg-brand-primary-500 hover:text-black text-xs font-bold transition-all text-white"
+                  >
+                    <Utensils className="w-3.5 h-3.5" />
+                    <span>{t('addToCart')}</span>
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

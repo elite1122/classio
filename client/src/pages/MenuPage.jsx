@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
-import { Plus, Check, ShoppingBag, Search, Loader2 } from 'lucide-react';
+import { Plus, Check, ShoppingBag, Search, Loader2, UtensilsCrossed } from 'lucide-react';
 import { fetchMenuItems, FALLBACK_MENU_ITEMS } from '../services/menuService';
 
 export default function MenuPage() {
@@ -109,49 +109,71 @@ export default function MenuPage() {
         {filteredItems.map((item) => (
           <div
             key={item.id}
-            className="group bg-surface-card rounded-2xl p-5 border border-surface-elevated hover:border-brand-primary-500/50 transition-all flex flex-col justify-between"
+            className="group bg-surface-card rounded-2xl overflow-hidden border border-surface-elevated hover:border-brand-primary-500/50 transition-all flex flex-col justify-between shadow-lg"
           >
-            <div>
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <h3 className="text-base font-bold text-white group-hover:text-brand-primary-400 transition-colors">
-                  {lang === 'bn' ? item.name.bn : item.name.en}
-                </h3>
-                <span className="text-base font-extrabold text-brand-primary-400 whitespace-nowrap">
-                  ৳ {item.basePrice}
-                </span>
-              </div>
-
+            {/* Food Image Hero */}
+            <div className="relative aspect-square w-full overflow-hidden bg-surface-elevated">
+              {item.imageUrl ? (
+                <img
+                  src={item.imageUrl}
+                  alt={lang === 'bn' ? item.name?.bn : item.name?.en}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-zinc-600">
+                  <UtensilsCrossed className="w-12 h-12" />
+                </div>
+              )}
               {item.isMathaNosto ? (
-                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-black bg-brand-crimson-600 text-white mb-2 shadow-sm">
-                  {t('mathaNosto')}
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black bg-brand-crimson-600 text-white shadow-md flex items-center gap-1 backdrop-blur-sm">
+                  <span>🤯</span>
+                  <span>{t('mathaNosto')}</span>
                 </span>
               ) : null}
             </div>
 
-            <div className="mt-5 pt-3 border-t border-surface-elevated flex items-center justify-between">
-              <span className="text-xs text-zinc-500 font-medium">
-                {lang === 'bn' ? 'ফ্রেশ রেডি' : 'Prepared fresh'}
-              </span>
-              <button
-                onClick={() => handleAdd(item)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  justAddedId === item.id
-                    ? 'bg-emerald-500 text-black'
-                    : 'bg-brand-primary-500 hover:bg-brand-primary-400 text-black active:scale-95'
-                }`}
-              >
-                {justAddedId === item.id ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    <span>{t('addedToCart')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>{t('addToCart')}</span>
-                  </>
-                )}
-              </button>
+            <div className="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-start justify-between gap-2 mb-1.5">
+                  <h3 className="text-base font-bold text-white group-hover:text-brand-primary-400 transition-colors line-clamp-1">
+                    {lang === 'bn' ? item.name.bn : item.name.en}
+                  </h3>
+                  <span className="text-base font-extrabold text-brand-primary-400 whitespace-nowrap">
+                    ৳ {item.basePrice}
+                  </span>
+                </div>
+
+                <p className="text-xs text-zinc-400 line-clamp-2">
+                  {lang === 'bn' ? item.description?.bn : item.description?.en}
+                </p>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-surface-elevated flex items-center justify-between">
+                <span className="text-xs text-zinc-500 font-medium">
+                  {lang === 'bn' ? 'ফ্রেশ রেডি' : 'Prepared fresh'}
+                </span>
+                <button
+                  onClick={() => handleAdd(item)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                    justAddedId === item.id
+                      ? 'bg-emerald-500 text-black'
+                      : 'bg-brand-primary-500 hover:bg-brand-primary-400 text-black active:scale-95'
+                  }`}
+                >
+                  {justAddedId === item.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{t('addedToCart')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{t('addToCart')}</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         ))}

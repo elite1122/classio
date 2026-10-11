@@ -95,9 +95,17 @@ export default function EditProductModal({ item, isOpen, onClose, onSuccess }) {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-surface-elevated pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-brand-primary-500/10 border border-brand-primary-500/20 text-brand-primary-400 flex items-center justify-center">
-              <Edit3 className="w-5 h-5" />
-            </div>
+            {item.imageUrl ? (
+              <img
+                src={item.imageUrl}
+                alt=""
+                className="w-10 h-10 rounded-xl object-cover border border-zinc-700/60"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-xl bg-brand-primary-500/10 border border-brand-primary-500/20 text-brand-primary-400 flex items-center justify-center">
+                <Edit3 className="w-5 h-5" />
+              </div>
+            )}
             <div>
               <h2 className="text-base font-black text-white">
                 {lang === 'bn' ? 'পণ্য সম্পাদনা (মূল্য ও নাম)' : 'Edit Product (Price & Name)'}
