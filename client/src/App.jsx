@@ -5,9 +5,10 @@ import HomePage from './pages/HomePage';
 import MenuPage from './pages/MenuPage';
 import CheckoutPage from './pages/CheckoutPage';
 import OrderTrackingPage from './pages/OrderTrackingPage';
-import PosPlaceholderPage from './pages/PosPlaceholderPage';
+import PosPage from './pages/PosPage';
 import KitchenPlaceholderPage from './pages/KitchenPlaceholderPage';
-import AdminPlaceholderPage from './pages/AdminPlaceholderPage';
+import AdminOrdersPage from './pages/AdminOrdersPage';
+import LoginPage from './pages/LoginPage';
 
 export default function App() {
   return (
@@ -21,10 +22,13 @@ export default function App() {
           <Route path="order/:token" element={<OrderTrackingPage />} />
         </Route>
 
-        {/* Staff & Administration Route Placeholders */}
-        <Route path="/pos/*" element={<PosPlaceholderPage />} />
+        {/* Staff Authentication */}
+        <Route path="/login" element={<LoginPage />} />
+
+        {/* Staff & Administration Modules */}
+        <Route path="/pos" element={<PosPage />} />
+        <Route path="/admin" element={<AdminOrdersPage />} />
         <Route path="/kitchen/*" element={<KitchenPlaceholderPage />} />
-        <Route path="/admin/*" element={<AdminPlaceholderPage />} />
 
         {/* 404 Catch All */}
         <Route

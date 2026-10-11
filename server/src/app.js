@@ -13,6 +13,9 @@ const healthRoutes = require('./modules/health/health.routes');
 const menuRoutes = require('./modules/menu/menu.routes');
 const deliveryRoutes = require('./modules/delivery/delivery.routes');
 const orderRoutes = require('./modules/orders/order.routes');
+const authRoutes = require('./modules/auth/auth.routes');
+const posRoutes = require('./modules/pos/pos.routes');
+const adminRoutes = require('./modules/admin/admin.routes');
 
 const app = express();
 
@@ -37,6 +40,9 @@ app.use('/api/health', healthRoutes);
 app.use('/api/menu', menuRoutes);
 app.use('/api/delivery-zones', deliveryRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/pos', posRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Root greeting
 app.get('/', (req, res) => {

@@ -58,15 +58,21 @@ export default function CustomerLayout() {
             </Link>
             <Link
               to="/pos"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2 py-1 rounded bg-surface-card border border-surface-elevated"
+              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
             >
-              {t('pos')}
+              POS
             </Link>
             <Link
-              to="/kitchen/queue"
-              className="text-zinc-400 hover:text-white transition-colors text-xs px-2 py-1 rounded bg-surface-card border border-surface-elevated"
+              to="/admin"
+              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
             >
-              {t('kds')}
+              Admin
+            </Link>
+            <Link
+              to="/login"
+              className="text-zinc-400 hover:text-white transition-colors text-xs px-2.5 py-1 rounded-lg bg-surface-card border border-surface-elevated font-semibold"
+            >
+              Login
             </Link>
           </nav>
 
