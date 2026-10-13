@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { accountingService } from '../services/accountingService';
+import AdminHeader from '../components/common/AdminHeader';
 import {
   Coins,
   ShieldCheck,
@@ -163,33 +164,22 @@ export default function DailyClosingPage() {
   const variance = !isNaN(counted) ? Number((counted - expectedCash).toFixed(2)) : 0;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-card pb-6">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/20 mb-2">
-            <Coins className="w-3.5 h-3.5" />
-            <span>{lang === 'bn' ? 'দৈনিক হিসাব ও ক্যাশ ড্রয়ার ক্লোজিং' : 'Cash Drawer Shift Closing'}</span>
-          </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">
-            {lang === 'bn' ? 'ক্যাশিয়ার শিফট সমাপনী ও খরচ খাতা' : 'Daily Cashbook & Drawer Closing'}
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            {lang === 'bn'
-              ? 'বাস্তব কাগজের নোট/কয়েন মিলকরণ এবং অপরিবর্তনীয় (Immutable) আর্থিক সমাপনী।'
-              : 'Physical cash reconciliation, petty cash operational vouchers, and immutable shift records.'}
-          </p>
-        </div>
-
-        <button
-          onClick={loadData}
-          disabled={isLoading}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-card border border-surface-elevated text-zinc-300 hover:text-white text-xs font-bold transition-colors"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          <span>{lang === 'bn' ? 'রিফ্রেশ হিসাব' : 'Recalculate Summary'}</span>
-        </button>
-      </div>
+    <div className="min-h-screen bg-surface-pitch">
+      <AdminHeader
+        title={lang === 'bn' ? 'ক্যাশিয়ার শিফট সমাপনী ও খরচ খাতা' : 'Daily Cashbook & Drawer Closing'}
+        subtitle={lang === 'bn' ? 'বাস্তব কাগজের নোট/কয়েন মিলকরণ এবং অপরিবর্তনীয় (Immutable) আর্থিক সমাপনী।' : 'Physical cash reconciliation, petty cash operational vouchers, and immutable shift records.'}
+        action={
+          <button
+            onClick={loadData}
+            disabled={isLoading}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all shadow-sm"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <span>{lang === 'bn' ? 'রিফ্রেশ হিসাব' : 'Recalculate Summary'}</span>
+          </button>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
       {/* Notification */}
       {notification && (
@@ -217,7 +207,7 @@ export default function DailyClosingPage() {
                   <span>{lang === 'bn' ? 'আজকের ক্যাশ প্রবাহ হিসাব' : 'Shift Physical Cash Breakdown'}</span>
                 </h2>
                 <span className="text-xs text-zinc-400">
-                  Date: {shiftSummary?.shiftDate || new Date().toISOString().slice(0, 10)} • Mirpur Branch
+                  Date: {shiftSummary?.shiftDate || new Date().toISOString().slice(0, 10)} • Daffodil Smart City Branch
                 </span>
               </div>
               <div className="text-right">
@@ -508,6 +498,7 @@ export default function DailyClosingPage() {
             </tbody>
           </table>
         </div>
+      </div>
       </div>
     </div>
   );

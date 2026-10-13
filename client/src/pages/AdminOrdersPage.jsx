@@ -10,6 +10,7 @@ import {
 } from '../services/adminService';
 import { fetchMenuItems } from '../services/menuService';
 import EditProductModal from '../components/common/EditProductModal';
+import AdminHeader from '../components/common/AdminHeader';
 import {
   Search,
   RefreshCw,
@@ -177,60 +178,22 @@ export default function AdminOrdersPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-card pb-4">
-        <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <span>Order Management & POS Dashboard</span>
-          </h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            Real-time kitchen queues, manual payment verification, and order auditing.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/admin/reports"
-            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-brand-primary-400 hover:text-brand-primary-300 border border-brand-primary-500/30 text-xs font-bold transition-all"
-          >
-            📊 Reports
-          </Link>
-          <Link
-            to="/admin/inventory"
-            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
-          >
-            Inventory
-          </Link>
-          <Link
-            to="/admin/bazar"
-            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
-          >
-            + Bazar
-          </Link>
-          <Link
-            to="/admin/suppliers"
-            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
-          >
-            Suppliers
-          </Link>
-          <Link
-            to="/pos/closing"
-            className="px-3 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-emerald-400 hover:text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all"
-          >
-            Closing
-          </Link>
-
+    <div className="min-h-screen bg-surface-pitch">
+      <AdminHeader
+        title={lang === 'bn' ? 'অর্ডার ম্যানেজমেন্ট ও পিওএস ড্যাশবোর্ড' : 'Order Management & POS Dashboard'}
+        subtitle={lang === 'bn' ? 'রিয়েল-টাইম কিচেন কিউ, পেমেন্ট ভেরিফিকেশন এবং মেনু প্রাইস এডিটিং।' : 'Real-time kitchen queues, manual payment verification, and menu price editing.'}
+        action={
           <button
             onClick={() => (filterTab === 'menu_products' ? loadMenuItems() : loadOrders())}
             disabled={isLoading}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <span>{lang === 'bn' ? 'রিফ্রেশ' : 'Refresh'}</span>
           </button>
-        </div>
-      </div>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -292,21 +255,26 @@ export default function AdminOrdersPage() {
             { id: 'Delivery', label: 'Delivery' },
             {
               id: 'menu_products',
-              label: lang === 'bn' ? '🍽️ পণ্য ও মূল্য (১৭ টি)' : '🍽️ Products & Prices (17)',
+              label: lang === 'bn' ? 'পণ্য ও মূল্য (১৭ টি)' : 'Products & Prices (17)',
+              icon: UtensilsCrossed,
             },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setFilterTab(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
-                filterTab === tab.id
-                  ? 'bg-brand-primary-500 text-black border-brand-primary-500'
-                  : 'bg-surface-card text-zinc-400 border-surface-elevated hover:text-white'
-              } ${tab.badge ? 'ring-2 ring-amber-500/50' : ''}`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ].map((tab) => {
+            const IconComponent = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setFilterTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                  filterTab === tab.id
+                    ? 'bg-brand-primary-500 text-black border-brand-primary-500'
+                    : 'bg-surface-card text-zinc-400 border-surface-elevated hover:text-white'
+                } ${tab.badge ? 'ring-2 ring-amber-500/50' : ''}`}
+              >
+                {IconComponent && <IconComponent className="w-3.5 h-3.5" />}
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="relative w-full sm:w-64">
@@ -648,6 +616,7 @@ export default function AdminOrdersPage() {
           onSuccess={handleItemUpdated}
         />
       ) : null}
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { bazarService } from '../services/bazarService';
 import { supplierService } from '../services/supplierService';
 import { fetchIngredients } from '../services/inventoryService';
+import AdminHeader from '../components/common/AdminHeader';
 import {
   ShoppingBag,
   Plus,
@@ -26,6 +27,14 @@ import {
 export default function BazarPage() {
   const { lang } = useLanguage();
   const { user } = useAuth();
+
+  const getLocalizedName = (val) => {
+    if (!val) return '';
+    if (typeof val === 'object') {
+      return lang === 'bn' ? (val.bn || val.en || '') : (val.en || val.bn || '');
+    }
+    return String(val);
+  };
 
   const [activeTab, setActiveTab] = useState('entry'); // 'entry' | 'history'
   const [bills, setBills] = useState([]);
@@ -89,8 +98,8 @@ export default function BazarPage() {
       if (field === 'ingredientId') {
         const found = ingredients.find((i) => i.id === value);
         if (found) {
-          row.name = found.name;
-          row.unit = found.unit;
+          row.name = getLocalizedName(found.name);
+          row.unit = found.unit || '';
         }
       }
 
@@ -163,56 +172,44 @@ export default function BazarPage() {
   const totalCashPaid = bills.reduce((sum, b) => sum + (b.paidAmount || 0), 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-card pb-6">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary-500/10 text-brand-primary-400 text-xs font-bold border border-brand-primary-500/20 mb-2">
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{lang === 'bn' ? 'কাঁচামাল ক্রয় ও বাজার রেজিস্টার' : 'Purchasing & Stock Inward'}</span>
+    <div className="min-h-screen bg-surface-pitch">
+      <AdminHeader
+        title={lang === 'bn' ? 'বাজার ও ইনভেন্টরি পারচেজ' : 'Bazar & Procurement Register'}
+        subtitle={lang === 'bn' ? 'দৈনিক কাঁচামাল ক্রয়, সরবরাহকারী লেজার এবং সরাসরি FIFO পারচেজ ব্যাচ অটোমেশন।' : 'Daily raw market procurement, supplier credit tracking, and FIFO batch inventory inwards.'}
+        action={
+          <div className="flex items-center gap-2 bg-surface-card p-1.5 rounded-2xl border border-surface-elevated">
+            <button
+              onClick={() => setActiveTab('entry')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                activeTab === 'entry'
+                  ? 'bg-brand-primary-500 text-black shadow-md'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              {lang === 'bn' ? '+ নতুন বাজার এন্ট্রি' : '+ New Purchase Bill'}
+            </button>
+            <button
+              onClick={() => setActiveTab('history')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                activeTab === 'history'
+                  ? 'bg-brand-primary-500 text-black shadow-md'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              {lang === 'bn' ? 'বিল হিস্ট্রি' : 'Bills History'} ({bills.length})
+            </button>
+            <button
+              onClick={loadInitialData}
+              disabled={isLoading}
+              className="p-2 text-zinc-400 hover:text-white transition-colors"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">
-            {lang === 'bn' ? 'বাজার ও ইনভেন্টরি পারচেজ' : 'Bazar & Procurement Register'}
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            {lang === 'bn'
-              ? 'দৈনিক কাঁচামাল ক্রয়, সরবরাহকারী লেজার এবং সরাসরি FIFO পারচেজ ব্যাচ অটোমেশন।'
-              : 'Daily raw market procurement, supplier credit tracking, and FIFO batch inventory inwards.'}
-          </p>
-        </div>
-
-        {/* Tab Controls */}
-        <div className="flex items-center gap-2 bg-surface-card p-1.5 rounded-2xl border border-surface-elevated">
-          <button
-            onClick={() => setActiveTab('entry')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'entry'
-                ? 'bg-brand-primary-500 text-black shadow-md'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            {lang === 'bn' ? '+ নতুন বাজার এন্ট্রি' : '+ New Purchase Bill'}
-          </button>
-          <button
-            onClick={() => setActiveTab('history')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'history'
-                ? 'bg-brand-primary-500 text-black shadow-md'
-                : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            {lang === 'bn' ? 'বিল হিস্ট্রি' : 'Bills History'} ({bills.length})
-          </button>
-          <button
-            onClick={loadInitialData}
-            disabled={isLoading}
-            className="p-2 text-zinc-400 hover:text-white transition-colors"
-            title="Refresh"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -270,7 +267,7 @@ export default function BazarPage() {
                   <option value="">{lang === 'bn' ? '— সরাসরি খোলা বাজার (Direct Market) —' : '— Direct Bazar / Cash Vendor —'}</option>
                   {suppliers.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name} ({s.category}) {s.currentDue > 0 ? `— বকেয়া ৳${s.currentDue}` : ''}
+                      {getLocalizedName(s.name)} ({s.category}) {s.currentDue > 0 ? `— বকেয়া ৳${s.currentDue}` : ''}
                     </option>
                   ))}
                 </select>
@@ -349,7 +346,7 @@ export default function BazarPage() {
                             <option value="">— Unlinked / Custom —</option>
                             {ingredients.map((ing) => (
                               <option key={ing.id} value={ing.id}>
-                                {ing.name} ({ing.unit})
+                                {getLocalizedName(ing.name)} ({ing.unit})
                               </option>
                             ))}
                           </select>
@@ -551,7 +548,7 @@ export default function BazarPage() {
                         <div className="text-xs text-zinc-300 mt-1 flex items-center gap-3">
                           <span className="font-bold text-white flex items-center gap-1">
                             <Building className="w-3.5 h-3.5 text-zinc-400" />
-                            {bill.supplierName}
+                            {getLocalizedName(bill.supplierName)}
                           </span>
                           <span>•</span>
                           <span className="text-zinc-400">
@@ -589,7 +586,9 @@ export default function BazarPage() {
                           {bill.items?.map((item, idx) => (
                             <div key={idx} className="bg-surface-elevated/40 p-2.5 rounded-xl border border-surface-elevated flex items-center justify-between text-xs">
                               <div>
-                                <span className="font-bold text-white block">{item.name}</span>
+                                <span className="font-bold text-white block">
+                                  {getLocalizedName(item.name)}
+                                </span>
                                 <span className="text-[11px] text-zinc-400">
                                   {item.quantity} {item.unit} @ ৳{item.rate}
                                 </span>
@@ -612,6 +611,7 @@ export default function BazarPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchKitchenQueue, updateKitchenOrderStatus } from '../services/kitchenService';
@@ -86,7 +87,22 @@ export default function KitchenPage() {
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <Link
+            to="/pos"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-brand-primary-400 border border-zinc-700 text-xs font-bold transition-all"
+            title="Open POS Terminal"
+          >
+            <span>POS Terminal</span>
+          </Link>
+          <Link
+            to="/admin"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 text-xs font-bold transition-all"
+            title="Open Admin Dashboard"
+          >
+            <span>Admin</span>
+          </Link>
+
           <button
             onClick={() => setSoundEnabled((prev) => !prev)}
             className={`p-2.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 ${
@@ -102,7 +118,7 @@ export default function KitchenPage() {
           <button
             onClick={loadQueue}
             disabled={isLoading}
-            className="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 text-xs font-bold transition-all flex items-center gap-2"
+            className="px-4 py-2.5 rounded-xl bg-brand-primary-500 hover:bg-brand-primary-400 text-black border border-brand-primary-500/30 text-xs font-extrabold transition-all flex items-center gap-2 shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>

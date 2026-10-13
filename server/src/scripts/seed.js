@@ -48,11 +48,11 @@ const CATEGORIES = [
 ];
 
 const DELIVERY_ZONES = [
-  { id: 'zone_1', code: 'MIRPUR-10', name: 'Mirpur-10 / Benarosi Palli', fee: 50, estimatedMinutes: '25-35', isActive: true },
-  { id: 'zone_2', code: 'MIRPUR-12', name: 'Pallabi / Mirpur-12', fee: 60, estimatedMinutes: '30-45', isActive: true },
-  { id: 'zone_3', code: 'MIRPUR-1', name: 'Mirpur-1 / Sony Cinema Hall', fee: 70, estimatedMinutes: '35-50', isActive: true },
-  { id: 'zone_4', code: 'MIRPUR-2', name: 'Mirpur-2 / National Stadium', fee: 60, estimatedMinutes: '30-45', isActive: true },
-  { id: 'zone_5', code: 'MIRPUR-11', name: 'Mirpur-11 / Purobi', fee: 50, estimatedMinutes: '25-35', isActive: true },
+  { id: 'zone_1', code: 'DSC-CAMPUS', name: 'Daffodil Smart City (Campus & Halls)', fee: 50, estimatedMinutes: '20-30', isActive: true },
+  { id: 'zone_2', code: 'ASHULIA-MODEL', name: 'Ashulia Model Town / Dattapara', fee: 60, estimatedMinutes: '30-40', isActive: true },
+  { id: 'zone_3', code: 'KHAGAN', name: 'Khagan / Choto Bashaboo', fee: 60, estimatedMinutes: '30-40', isActive: true },
+  { id: 'zone_4', code: 'BIRULIA', name: 'Birulia Road / Akran', fee: 70, estimatedMinutes: '35-45', isActive: true },
+  { id: 'zone_5', code: 'SAVAR-GATE', name: 'Savar Cantonment Gate / Baipail', fee: 80, estimatedMinutes: '40-50', isActive: true },
 ];
 
 async function seed() {

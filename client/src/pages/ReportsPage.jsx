@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { reportService } from '../services/reportService';
+import AdminHeader from '../components/common/AdminHeader';
 import {
   BarChart3,
   TrendingUp,
@@ -86,83 +87,72 @@ export default function ReportsPage() {
   const variances = salesData?.variances;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 print:p-0 print:m-0">
-      {/* Top Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-surface-card pb-6 print:border-none">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary-500/10 text-brand-primary-400 text-xs font-bold border border-brand-primary-500/20 mb-2">
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>{lang === 'bn' ? 'আর্থিক প্রতিবেদন ও বিশ্লেষণ' : 'Analytics & Financial Reporting'}</span>
-          </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">
-            {lang === 'bn' ? 'ব্যবসায়িক প্রতিবেদন ও লাভ-ক্ষতি' : 'Executive Reports & Analytics'}
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            {lang === 'bn'
-              ? 'বাস্তব ট্রানজ্যাকশন ডাটা থেকে দৈনিক, মাসিক ও বার্ষিক নির্ভুল হিসাব।'
-              : 'Computed dynamically from source order, stock depletion, and voucher records.'}
-          </p>
-        </div>
+    <div className="min-h-screen bg-surface-pitch">
+      <AdminHeader
+        title={lang === 'bn' ? 'ব্যবসায়িক প্রতিবেদন ও লাভ-ক্ষতি' : 'Executive Reports & Analytics'}
+        subtitle={lang === 'bn' ? 'বাস্তব ট্রানজ্যাকশন ডাটা থেকে দৈনিক, মাসিক ও বার্ষিক নির্ভুল হিসাব।' : 'Computed dynamically from source order, stock depletion, and voucher records.'}
+        action={
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            {/* Period Toggle */}
+            <div className="bg-surface-card p-1 rounded-2xl border border-surface-elevated flex items-center gap-1">
+              {[
+                { id: 'daily', label: lang === 'bn' ? 'দৈনিক' : 'Daily' },
+                { id: 'monthly', label: lang === 'bn' ? 'মাসিক' : 'Monthly' },
+                { id: 'yearly', label: lang === 'bn' ? 'বার্ষিক' : 'Yearly' }
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => setPeriod(p.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    period === p.id
+                      ? 'bg-brand-primary-500 text-black shadow-md'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
 
-        {/* Period & Date Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Period Toggle */}
-          <div className="bg-surface-card p-1 rounded-2xl border border-surface-elevated flex items-center gap-1">
-            {[
-              { id: 'daily', label: lang === 'bn' ? 'দৈনিক' : 'Daily' },
-              { id: 'monthly', label: lang === 'bn' ? 'মাসিক' : 'Monthly' },
-              { id: 'yearly', label: lang === 'bn' ? 'বার্ষিক' : 'Yearly' }
-            ].map((p) => (
+            {/* Date Picker Input */}
+            <input
+              type={period === 'yearly' ? 'number' : period === 'monthly' ? 'month' : 'date'}
+              value={period === 'yearly' ? selectedDate.slice(0, 4) : period === 'monthly' ? selectedDate.slice(0, 7) : selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="bg-surface-card border border-surface-elevated rounded-xl px-3 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-brand-primary-500"
+            />
+
+            {/* Action Buttons */}
+            <div className="flex items-center gap-1">
               <button
-                key={p.id}
-                onClick={() => setPeriod(p.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  period === p.id
-                    ? 'bg-brand-primary-500 text-black shadow-md'
-                    : 'text-zinc-400 hover:text-white'
-                }`}
+                onClick={() => handleExportCSV(activeTab === 'pnl' ? 'pnl' : activeTab === 'purchasing' ? 'expenses' : 'sales')}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
+                title="Download CSV"
               >
-                {p.label}
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">CSV</span>
               </button>
-            ))}
+              <button
+                onClick={handlePrint}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
+                title="Print Report"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Print</span>
+              </button>
+              <button
+                onClick={loadReports}
+                disabled={isLoading}
+                className="p-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated transition-colors"
+                title="Refresh Reports"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
           </div>
-
-          {/* Date Picker Input */}
-          <input
-            type={period === 'yearly' ? 'number' : period === 'monthly' ? 'month' : 'date'}
-            value={period === 'yearly' ? selectedDate.slice(0, 4) : period === 'monthly' ? selectedDate.slice(0, 7) : selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="bg-surface-card border border-surface-elevated rounded-xl px-3 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-brand-primary-500"
-          />
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-1 print:hidden">
-            <button
-              onClick={() => handleExportCSV(activeTab === 'pnl' ? 'pnl' : activeTab === 'purchasing' ? 'expenses' : 'sales')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
-              title="Download CSV"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">CSV</span>
-            </button>
-            <button
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
-              title="Print Report"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Print</span>
-            </button>
-            <button
-              onClick={loadReports}
-              disabled={isLoading}
-              className="p-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated transition-colors"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            </button>
-          </div>
-        </div>
-      </div>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 print:p-0 print:m-0">
 
       {/* Period Banner Indicator */}
       <div className="p-3 bg-surface-card/60 rounded-2xl border border-surface-elevated flex items-center justify-between text-xs text-zinc-300">
@@ -174,7 +164,7 @@ export default function ReportsPage() {
           </span>
         </div>
         <span className="text-[11px] text-zinc-500 font-mono">
-          Branch: Mirpur, Dhaka • Timezone: Asia/Dhaka
+          Branch: Daffodil Smart City, Ashulia, Savar • Timezone: Asia/Dhaka
         </span>
       </div>
 
@@ -407,7 +397,7 @@ export default function ReportsPage() {
                       <TrendingUp className="w-5 h-5 text-emerald-400" />
                       <span>{lang === 'bn' ? 'লাভ ও ক্ষতি বিবরণী (P&L Statement)' : 'Income & Expense Statement'}</span>
                     </h2>
-                    <span className="text-xs text-zinc-400">Classio Restaurant • Single Branch (Mirpur)</span>
+                    <span className="text-xs text-zinc-400">Classio Restaurant • Single Branch (Daffodil Smart City)</span>
                   </div>
 
                   <div className="text-right">
@@ -620,6 +610,7 @@ export default function ReportsPage() {
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

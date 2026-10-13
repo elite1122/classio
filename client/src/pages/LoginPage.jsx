@@ -286,6 +286,18 @@ export default function LoginPage({ initialMode }) {
               </p>
             </div>
 
+            {/* Cart Reminder if user is ordering */}
+            {totalItemsCount > 0 && (
+              <div className="p-3 rounded-xl bg-brand-primary-500/10 border border-brand-primary-500/30 flex items-center gap-2.5 text-xs text-brand-primary-400">
+                <ShoppingBag className="w-4 h-4 shrink-0 text-brand-primary-400" />
+                <span className="leading-tight">
+                  {lang === 'bn'
+                    ? `আপনার কার্টে ${totalItemsCount}টি খাবার সংরক্ষিত আছে — লগইন করলেই সরাসরি চেকআউটে ফিরে যাবেন!`
+                    : `You have ${totalItemsCount} items saved in your cart — you will return to checkout right after sign-in!`}
+                </span>
+              </div>
+            )}
+
             {/* Mode Switcher: Login vs Register */}
             <div className="flex border-b border-surface-elevated text-xs font-bold">
               <button

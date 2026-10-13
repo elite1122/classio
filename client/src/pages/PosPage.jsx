@@ -222,14 +222,30 @@ export default function PosPage() {
           })}
         </div>
 
-        {/* Daily Shift Closing Button */}
-        <Link
-          to="/pos/closing"
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-elevated hover:bg-emerald-500 hover:text-black text-emerald-400 text-xs font-bold border border-emerald-500/20 transition-all shadow-sm"
-        >
-          <Coins className="w-4 h-4" />
-          <span>{lang === 'bn' ? 'দৈনিক সমাপনী (Closing)' : 'Shift Closing'}</span>
-        </Link>
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2">
+          <Link
+            to="/admin"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-elevated hover:bg-surface-card text-zinc-300 hover:text-brand-primary-400 text-xs font-bold border border-zinc-800 transition-all"
+            title="Admin Dashboard"
+          >
+            <span>Admin</span>
+          </Link>
+          <Link
+            to="/kitchen"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-elevated hover:bg-surface-card text-zinc-300 hover:text-orange-400 text-xs font-bold border border-zinc-800 transition-all"
+            title="Kitchen KDS"
+          >
+            <span>Kitchen</span>
+          </Link>
+          <Link
+            to="/pos/closing"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-elevated hover:bg-emerald-500 hover:text-black text-emerald-400 text-xs font-bold border border-emerald-500/20 transition-all shadow-sm"
+          >
+            <Coins className="w-4 h-4" />
+            <span>{lang === 'bn' ? 'শিফট ক্লোজিং' : 'Shift Closing'}</span>
+          </Link>
+        </div>
       </div>
 
       {/* Main Grid: Left Catalog / Right Bill */}
@@ -583,8 +599,8 @@ export default function PosPage() {
             {/* Receipt Header */}
             <div className="text-center space-y-1 border-b border-dashed border-zinc-400 pb-3">
               <h2 className="text-base font-black uppercase tracking-wider">CLASSIO RESTAURANT</h2>
-              <p className="text-[10px] text-zinc-600">Mirpur-10, Dhaka, Bangladesh</p>
-              <p className="text-[10px] text-zinc-600">Hotline: 01700-112233</p>
+              <p className="text-[10px] text-zinc-600">Daffodil Smart City, Ashulia, Savar, Dhaka</p>
+              <p className="text-[10px] text-zinc-600">Hotline: 01636777551 • classiodiu@gmail.com</p>
               <div className="text-[11px] font-bold pt-1">
                 Ref: {lastCompletedOrder.orderRef}
               </div>

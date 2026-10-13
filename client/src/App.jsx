@@ -13,7 +13,9 @@ import BazarPage from './pages/BazarPage';
 import SuppliersPage from './pages/SuppliersPage';
 import DailyClosingPage from './pages/DailyClosingPage';
 import ReportsPage from './pages/ReportsPage';
+import DailySheetsOcrPage from './pages/DailySheetsOcrPage';
 import LoginPage from './pages/LoginPage';
+import ProtectedRoute from './components/common/ProtectedRoute';
 
 export default function App() {
   return (
@@ -29,15 +31,90 @@ export default function App() {
           <Route path="register" element={<LoginPage initialMode="register" />} />
         </Route>
 
-        {/* Staff & Administration Modules */}
-        <Route path="/pos" element={<PosPage />} />
-        <Route path="/pos/closing" element={<DailyClosingPage />} />
-        <Route path="/admin" element={<AdminOrdersPage />} />
-        <Route path="/admin/reports" element={<ReportsPage />} />
-        <Route path="/admin/inventory" element={<InventoryPage />} />
-        <Route path="/admin/bazar" element={<BazarPage />} />
-        <Route path="/admin/suppliers" element={<SuppliersPage />} />
-        <Route path="/kitchen" element={<KitchenPage />} />
+        {/* Staff & Administration Modules (Protected with RBAC) */}
+        {/* Cashier & Owner Access */}
+        <Route
+          path="/pos"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier']}>
+              <PosPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/pos/closing"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier']}>
+              <DailyClosingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier']}>
+              <AdminOrdersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier']}>
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/inventory"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier']}>
+              <InventoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/bazar"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier']}>
+              <BazarPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/suppliers"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier']}>
+              <SuppliersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/daily-sheets"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier', 'Kitchen']}>
+              <DailySheetsOcrPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/daily-sheets"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier', 'Kitchen']}>
+              <DailySheetsOcrPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Kitchen KDS Access (Owner, Cashier, Kitchen) */}
+        <Route
+          path="/kitchen"
+          element={
+            <ProtectedRoute allowedRoles={['Owner', 'Cashier', 'Kitchen']}>
+              <KitchenPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* 404 Catch All */}
         <Route

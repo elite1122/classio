@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { supplierService } from '../services/supplierService';
+import AdminHeader from '../components/common/AdminHeader';
 import {
   Building2,
   Plus,
@@ -156,41 +157,31 @@ export default function SuppliersPage() {
   const totalOutstandingDue = suppliers.reduce((sum, s) => sum + (s.currentDue || 0), 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-card pb-6">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-primary-500/10 text-brand-primary-400 text-xs font-bold border border-brand-primary-500/20 mb-2">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>{lang === 'bn' ? 'সরবরাহকারী ও মহাজন লেজার' : 'Vendor Ledger & Accounts Payable'}</span>
+    <div className="min-h-screen bg-surface-pitch">
+      <AdminHeader
+        title={lang === 'bn' ? 'সাপ্লায়ার ডিরেক্টরি ও দেনা হিসাব' : 'Suppliers & Outstanding Balances'}
+        subtitle={lang === 'bn' ? 'দুই-ঘটনা নীতি: বিল ইস্যু ও নগদ পরিশোধের স্বচ্ছ পৃথকীকরণ।' : 'Two-Event Principle: Strict segregation between bill liability and cash outflow.'}
+        action={
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-primary-500 hover:bg-brand-primary-400 text-black font-extrabold text-xs transition-all shadow-md"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{lang === 'bn' ? '+ নতুন সরবরাহকারী' : '+ Add Supplier'}</span>
+            </button>
+            <button
+              onClick={loadSuppliers}
+              disabled={isLoading}
+              className="p-2 rounded-xl bg-surface-card border border-surface-elevated text-zinc-400 hover:text-white transition-colors"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            </button>
           </div>
-          <h1 className="text-3xl font-black text-white tracking-tight">
-            {lang === 'bn' ? 'সাপ্লায়ার ডিরেক্টরি ও দেনা হিসাব' : 'Suppliers & Outstanding Balances'}
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            {lang === 'bn'
-              ? 'দুই-ঘটনা নীতি: বিল ইস্যু ও নগদ পরিশোধের স্বচ্ছ পৃথকীকরণ।'
-              : 'Two-Event Principle: Strict segregation between bill liability and cash outflow.'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-primary-500 hover:bg-brand-primary-400 text-black font-extrabold text-xs transition-all shadow-md"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{lang === 'bn' ? '+ নতুন সরবরাহকারী' : '+ Add Supplier'}</span>
-          </button>
-          <button
-            onClick={loadSuppliers}
-            disabled={isLoading}
-            className="p-2.5 rounded-xl bg-surface-card border border-surface-elevated text-zinc-400 hover:text-white transition-colors"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-      </div>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -471,8 +462,9 @@ export default function SuppliersPage() {
                 </div>
 
                 {payMethod === 'Cash' && (
-                  <div className="text-[11px] text-amber-300 bg-amber-500/10 p-2 rounded-xl border border-amber-500/20">
-                    ⚠️ {lang === 'bn' ? 'নগদ ক্যাশ নির্বাচন করায় এই টাকা ক্যাশ ড্রয়ার ডেইলি ক্লোজিং থেকে কর্তন হবে।' : 'Drawer cash selected: This payout will deduct from the cashier daily shift closing cash balance.'}
+                  <div className="flex items-start gap-1.5 text-[11px] text-amber-300 bg-amber-500/10 p-2 rounded-xl border border-amber-500/20">
+                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>{lang === 'bn' ? 'নগদ ক্যাশ নির্বাচন করায় এই টাকা ক্যাশ ড্রয়ার ডেইলি ক্লোজিং থেকে কর্তন হবে।' : 'Drawer cash selected: This payout will deduct from the cashier daily shift closing cash balance.'}</span>
                   </div>
                 )}
 
@@ -550,6 +542,7 @@ export default function SuppliersPage() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

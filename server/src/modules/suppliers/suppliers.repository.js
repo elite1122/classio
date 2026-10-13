@@ -4,7 +4,7 @@
 const { getDB, getConnectionState } = require('../../config/db');
 
 const DEFAULT_SUPPLIERS = [
-  { id: 'sup_01', name: 'Mirpur Poultry & Broiler House', phone: '01711223344', category: 'Chicken & Meat', openingBalance: 0, currentDue: 0 },
+  { id: 'sup_01', name: 'Daffodil Poultry & Broiler House', phone: '01636777551', category: 'Chicken & Meat', openingBalance: 0, currentDue: 0 },
   { id: 'sup_02', name: 'Al-Madina Bakery & Buns', phone: '01811223344', category: 'Dairy & Bakery', openingBalance: 0, currentDue: 0 },
   { id: 'sup_03', name: 'Dhaka Packaging & Box Supply', phone: '01911223344', category: 'Packaging', openingBalance: 0, currentDue: 0 },
   { id: 'sup_04', name: 'Meghna Beverage Agency', phone: '01611223344', category: 'Drinks & Beverages', openingBalance: 0, currentDue: 0 }

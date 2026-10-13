@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchIngredients, fetchRecipes, fetchStockMovements } from '../services/inventoryService';
+import AdminHeader from '../components/common/AdminHeader';
 import {
   Boxes,
   ScrollText,
@@ -60,28 +61,22 @@ export default function InventoryPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-card pb-4">
-        <div>
-          <h1 className="text-2xl font-black text-white flex items-center gap-2">
-            <Boxes className="w-6 h-6 text-brand-primary-400" />
-            <span>Inventory & Recipe Management</span>
-          </h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            Ingredient stock tracking, recipe Bills of Materials (BOM), and FIFO depletion cost ledger.
-          </p>
-        </div>
-
-        <button
-          onClick={loadData}
-          disabled={isLoading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </button>
-      </div>
+    <div className="min-h-screen bg-surface-pitch">
+      <AdminHeader
+        title={lang === 'bn' ? 'ইনভেন্টরি ও রেসিপি ম্যানেজমেন্ট' : 'Inventory & Recipe Management'}
+        subtitle={lang === 'bn' ? 'উপাদান স্টক ট্র্যাকিং, রেসিপি বিল অফ মেটেরিয়ালস (BOM) এবং ফিফো ক্ষয় লেজার।' : 'Ingredient stock tracking, recipe Bills of Materials (BOM), and FIFO depletion cost ledger.'}
+        action={
+          <button
+            onClick={loadData}
+            disabled={isLoading}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-card hover:bg-surface-elevated text-zinc-300 hover:text-white border border-surface-elevated text-xs font-bold transition-all"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <span>{lang === 'bn' ? 'রিফ্রেশ' : 'Refresh'}</span>
+          </button>
+        }
+      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
       {/* Low Stock Alert Banner */}
       {lowStockItems.length > 0 && activeTab === 'ingredients' ? (
@@ -275,6 +270,7 @@ export default function InventoryPage() {
           </div>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

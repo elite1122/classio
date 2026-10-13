@@ -1,6 +1,6 @@
 # Classio Restaurant Management System (ক্লাসিও রেস্টুরেন্ট ম্যানেজমেন্ট সিস্টেম)
 
-An integrated, reliable, and production-ready restaurant management system built for a physical restaurant branch in Mirpur, Dhaka, Bangladesh.
+An integrated, reliable, and production-ready restaurant management system built for Classio Restaurant at Daffodil Smart City, Ashulia, Savar, Dhaka, Bangladesh.
 
 [![Node.js CI](https://img.shields.io/badge/Node.js-v20+-green.svg)](https://nodejs.org/)
 [![React 18](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
@@ -159,4 +159,4 @@ When `node src/scripts/seed.js` is executed, the following authentic roles are s
 
 ## 7. License
 
-Copyright © 2026 Classio Restaurant. Developed for single-branch restaurant management in Mirpur, Dhaka, Bangladesh.
+Copyright © 2026 Classio Restaurant. Developed for single-branch restaurant management at Daffodil Smart City, Ashulia, Savar, Dhaka, Bangladesh.
